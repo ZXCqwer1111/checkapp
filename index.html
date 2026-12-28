@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#103c39">
+<meta name="theme-color" content="#6e2f1b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="완료품 실사">
+<meta name="apple-mobile-web-app-title" content="공정 확인">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
-<title>완료품 실사 V4.1 · 아이폰과 안드로이드</title>
+<title>공정 확인 V4.1 · 아이폰과 안드로이드</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--ink:#142f31;--deep:#103c39;--teal:#006854;--soft:#e3f6ee;--muted:#546a6b;--line:#d5e0dc;--light:#f3f6f3;--lime:#beef91}
+:root{--ink:#142f31;--deep:#6e2f1b;--teal:#006854;--soft:#e3f6ee;--muted:#546a6b;--line:#d5e0dc;--light:#f3f6f3;--lime:#beef91}
 html{background:var(--light);color:var(--ink);font:1rem/1.46 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;letter-spacing:-.02em}
 body{margin:0;padding-bottom:calc(44px + env(safe-area-inset-bottom))}
 main{max-width:730px;margin:auto;padding-inline:16px}
@@ -38,12 +38,12 @@ dialog{padding:0;border:0;width:min(93vw,470px);color:var(--ink);background:#fff
 .dhead{padding:13px 17px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:1}#dbody{padding:18px;overflow-wrap:anywhere}#dbody label{display:block;font-size:.91rem;font-weight:650}#dbody input{margin-top:5px}#dbody .actions{display:flex;flex-direction:column;gap:9px}.jobbtn{text-align:left;display:flex;justify-content:space-between;gap:9px}.jobbtn span{color:var(--muted);font-size:.91rem}.jobbtn.current{background:#dcf7e8}.empty{text-align:center;padding:28px 10px}.off{font-size:.86rem;line-height:1.55;color:#546a6b;padding:12px 2px}.cut{max-width:58%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.joblist{display:flex;flex-direction:column;gap:6px}
 @media(min-width:740px){main{padding-top:24px}header{border-radius:20px 20px 0 0}.banner{padding:32px}.banner h2 br{display:none}.banner .art{right:34px}.banner .action{max-width:350px}.banner p{max-width:70%}}
 @media(max-width:380px){main{padding-inline:11px}header,.score,.banner{margin-inline:-11px}.row{padding:11px;gap:8px}.part{font-size:1.04rem}#tabs span{display:block}.detail{font-size:.88rem}.banner h2{font-size:1.46rem}.banner .art{width:29%}#footer button{padding:11px 8px}.meta{font-size:.81rem}}
-</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>#rows button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rows .box{min-width:34px;min-height:34px}</style><style>:root{--deep:#6e2f1b;--teal:#a0462c;--soft:#fbe9e2;--light:#d97757;--line:#e8cfc5;--muted:#5f4a43;--ink:#2b1a15;--lime:#ffe3d6}html,body{background:#d97757!important}.row,.row.yes{color:var(--ink)}.row.yes{background:#fbe9e2!important;border-color:#a0462c!important}#home>p,#home>h2,#home>h3,#home summary,#matches,.empty,#tabs button,#tabs button span,#add{color:#2b1a15!important}</style></head>
 <body>
 <main>
-<header class="between"><div class="flex"><svg id="icon" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l13-7 13 7-13 7zM2 9v14l13 7V16m0 14 6-3M28 9v6M9 5l13 7"/><path stroke="white" d="m20 21 4 4 6-7"/></svg><h1>완료품 실사</h1></div><button class="mini" id="menu">파일 관리</button></header>
+<header class="between"><div class="flex"><svg id="icon" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l13-7 13 7-13 7zM2 9v14l13 7V16m0 14 6-3M28 9v6M9 5l13 7"/><path stroke="white" d="m20 21 4 4 6-7"/></svg><h1>공정 확인</h1></div><button class="mini" id="menu">파일 관리</button></header>
 <section id="home">
-<div class="banner"><svg class="art" viewBox="0 0 154 155" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" stroke="#82bdac"><path d="m9 113 63-32 74 30-64 33Z" fill="#1f5950"/><path d="M9 113v8l73 32 64-33v-9M82 144v9M24 120v7m17 0v8m19 0v8m38-7v8m18-17v8m17-16v8"/><g id="pkg"><path d="m11 64 31-15 34 15-31 16Z" fill="#addcc9"/><path d="M11 64v36l34 16V80Z" fill="#457e71"/><path d="m45 116 31-16V64L45 80Z" fill="#2a655c"/><path d="m23 58 32 15v11l7-4V70L30 55" fill="#dbf4df"/><path d="m17 87 12 6v9l-12-6Z" fill="#93cbb7"/></g><use href="#pkg" x="35" y="-17"/><use href="#pkg" x="35" y="16"/><use href="#pkg" x="36" y="-54"/><circle cx="118" cy="98" r="23" fill="#beef91" stroke="#103c39" stroke-width="4"/><path d="m107 98 8 8 15-17" stroke="#103c39" stroke-width="5"/></svg>
+<div class="banner"><svg class="art" viewBox="0 0 154 155" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" stroke="#82bdac"><path d="m9 113 63-32 74 30-64 33Z" fill="#1f5950"/><path d="M9 113v8l73 32 64-33v-9M82 144v9M24 120v7m17 0v8m19 0v8m38-7v8m18-17v8m17-16v8"/><g id="pkg"><path d="m11 64 31-15 34 15-31 16Z" fill="#addcc9"/><path d="M11 64v36l34 16V80Z" fill="#457e71"/><path d="m45 116 31-16V64L45 80Z" fill="#2a655c"/><path d="m23 58 32 15v11l7-4V70L30 55" fill="#dbf4df"/><path d="m17 87 12 6v9l-12-6Z" fill="#93cbb7"/></g><use href="#pkg" x="35" y="-17"/><use href="#pkg" x="35" y="16"/><use href="#pkg" x="36" y="-54"/><circle cx="118" cy="98" r="23" fill="#beef91" stroke="#6e2f1b" stroke-width="4"/><path d="m107 98 8 8 15-17" stroke="#6e2f1b" stroke-width="5"/></svg>
 <h2>현품표를 보고<br> 한 번에 체크</h2><p>아이폰 · 안드로이드 공용<br>인터넷 연결 없이 사용합니다.</p><button id="open" class="wide action light"><svg width="22" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"><path d="M3 19V5h7l2 3h9v4M3 20l3-9h17l-3 9Z"/></svg>실사 TXT 열기</button></div>
 <section class="card stack" id="recent" hidden></section>
 <div id="problemStart" hidden class="card warn"></div>
@@ -89,7 +89,7 @@ const VK='field.vault',mem=new Map;let vkey,vsalt,vpw,chain=Promise.resolve();
 const flush=()=>{chain=chain.then(async()=>{localStorage.setItem(VK,await lockWith(vkey,vsalt,JSON.stringify([...mem])))}).catch(()=>alert('자동 저장에 실패했습니다. 지금 결과 TXT를 저장하세요.'))};
 const vault={getItem:k=>mem.get(k)??null,setItem:(k,v)=>{mem.set(k,String(v));flush()},removeItem:k=>{mem.delete(k);flush()}};
 async function unlock(){const raw=localStorage.getItem(VK);for(;;){
-if(!raw){const pw=await askPw('이 휴대폰에서 쓸 비밀번호 (PC와 같게 정하세요)',true);if(!pw)continue;vsalt=crypto.getRandomValues(new Uint8Array(16));vkey=await derive(pw,vsalt);vpw=filePw=pw;return}
+if(!raw){const pw=await askPw('이 휴대폰에서 쓸 비밀번호 (PC와 같게 정하세요)',true);if(!pw)continue;vsalt=crypto.getRandomValues(new Uint8Array(16));vkey=await derive(pw,vsalt);vpw=filePw=pw;flush();await chain;return}
 const pw=await askPw('비밀번호');if(!pw){if(confirm('비밀번호를 잊었나요? 확인을 누르면 이 휴대폰의 실사 기록을 모두 지웁니다.')){localStorage.removeItem(VK);location.reload()}continue}
 try{const o=JSON.parse(raw);vsalt=UN(o.s);vkey=await derive(pw,vsalt);for(const [k,v] of JSON.parse(await openWith(vkey,o)))mem.set(k,v);vpw=filePw=pw;return}catch{alert('비밀번호가 다릅니다.')}}}
 addEventListener('storage',e=>{if(e.key===VK)location.reload()});
@@ -121,7 +121,6 @@ function mergeResult(d,b){
  const marked=new Set(d.marked),extras=new Map(d.extra.map(a=>[JSON.stringify(a),a]));
  const full=counts(d.rows,key);let both=0;
  for(const i of b.marked){
-  if(full.get(key(b.rows[i]))!==1)throw Error('동일한 행이 중복된 제품의 체크가 있어 합치지 않았습니다.');
   if(marked.has(i))both++;marked.add(i)
  }
  const oldSize=extras.size;
@@ -282,10 +281,10 @@ function commit(marked,extra,msg,back=false){
  }
  undo=back?null:prev;closeDlg();render();toast(msg);return true
 }
-function action(i){
- const r=idx[i];if(!r)return;
- if(r.amb){pop('구분 보류','<p>수량과 부호까지 같은 제품이 여러 행입니다. 자동 체크를 보류하고 메모로 남기세요.</p>',[['미등록 작성',()=>memo(-1,[r.j,r.p,r.m,[r.b,r.s,r.n+'개'].join(' ')]),true]]);return}
- const next=new Set(ctx.d.marked),yes=next.has(i);
+function action(i,onBox){
+const r=idx[i];if(!r)return;
+if(r.amb&&!onBox){note(i);return}
+const next=new Set(ctx.d.marked),yes=next.has(i);
  if(yes)next.delete(i);else next.add(i);
  commit([...next],ctx.d.extra,(yes?'체크 해제 · ':'확인 · ')+r.j+'  '+(r.m||r.n+'개'))
 }
@@ -301,13 +300,27 @@ function memo(i=-1,pre){
  pop(add?'미등록 제품':'메모 수정',['지번','도면번호 (필수)','모듈','부호 · 수량 · 메모'].map((t,k)=>'<label>'+t+'<input maxlength="399" id="v'+k+'" value="'+esc(fields[k])+'"></label>').join('')+'<p class="sub">미등록 건은 PC 대조표에 별도로 남습니다.</p>',buttons)
 }
 $('add').onclick=()=>memo();
+function note(i){
+const r=idx[i],d=ctx.d,info=[r.b&&'부호 '+r.b,r.s&&'SIDE '+r.s,r.n+'개','행'+(i+1)].filter(Boolean).join(' '),pre=info+' | 비고: ';
+const k=d.extra.findIndex(a=>a[0]===r.j&&a[1]===r.p&&a[2]===r.m&&a[3].startsWith(pre));
+const buttons=[['비고 저장',()=>{const t=$('remark').value.trim(),a=d.extra.slice();if(t){const row=[r.j,r.p,r.m,pre+t];if(k<0)a.push(row);else a[k]=row}else if(k>=0)a.splice(k,1);commit(d.marked,a,'비고 저장됨')},true]];
+if(r.amb)buttons.push([d.marked.includes(i)?'체크 해제':'확인 체크',()=>action(i,true)]);
+pop('메모','<p><b>'+esc(r.p)+'</b><br>'+esc([r.j,r.m,info].filter(Boolean).join(' · '))+'</p>'+(r.amb?'<p class="warn">똑같은 행이 여러 개입니다.</p>':'')+'<label>비고<textarea id="remark" rows="3" maxlength="300" style="width:100%;font:inherit">'+esc(k<0?'':d.extra[k][3].slice(pre.length))+'</textarea></label>',buttons)
+}
+let hold,held=false,px=0,py=0;
+const stop=()=>clearTimeout(hold);
+$('rows').addEventListener('pointerdown',e=>{held=false;stop();const b=e.target.closest('button[data-i]');if(!b)return;px=e.clientX;py=e.clientY;hold=setTimeout(()=>{held=true;note(+b.dataset.i)},550)});
+$('rows').addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-px,e.clientY-py)>10)stop()});
+for(const n of ['pointerup','pointercancel','pointerleave'])$('rows').addEventListener(n,stop);
+$('rows').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('click',e=>{if(held){held=false;e.preventDefault();e.stopPropagation()}},true);
 function reset(){limit=55;render();window.scrollTo(0,0)}
 $('q').oninput=reset;$('clear').onclick=()=>{$('q').value='';reset();$('q').focus()};
 $('more').onclick=()=>{limit+=70;render()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=+b.dataset.tab;reset()}};
 $('rows').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.i!=null){action(+b.dataset.i);return}
+ if(b.dataset.i!=null){action(+b.dataset.i,!!e.target.closest('.box'));return}
  if(b.dataset.m!=null){memo(+b.dataset.m);return}
  tab=0;filter='';$('q').value='';reset()
 };
@@ -325,7 +338,7 @@ function render(){
  $('unsafe').hidden=!ctx.weak&&!ctx.temporary;
  $('unsafe').textContent=ctx.temporary?'임시 모드입니다. 수시로 결과 TXT를 저장하세요. 화면을 닫으면 작업이 사라집니다.':'저장본 한쪽만 확인됩니다. 결과 파일을 백업하세요.';
  $('undo').disabled=!undo;$('saveTop').textContent=d.demo?'연습 종료':'결과 저장';$('finish').textContent=d.demo?'연습 종료':'결과 저장하기';
- $('tabs').innerHTML=['전체','미확인','확인','미등록'].map((x,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'">'+x+' <span>'+fmt([idx.length,idx.length-set.size,set.size,d.extra.length][i])+'</span></button>').join('');
+ $('tabs').innerHTML=['전체','미확인','확인','메모'].map((x,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'">'+x+' <span>'+fmt([idx.length,idx.length-set.size,set.size,d.extra.length][i])+'</span></button>').join('');
  const terms=$('q').value.trim().split(/\s+/).map(plain).filter(Boolean);
  $('clear').hidden=!$('q').value;
  $('job').textContent=filter||'전체 지번';$('job').classList.toggle('active',!!filter);$('job').hidden=tab===3;
@@ -334,7 +347,7 @@ function render(){
  $('rows').innerHTML=rows.slice(0,limit).map(r=>{
   if(tab===3)return '<button class="row" data-m="'+r.i+'"><div class="cell"><div class="part">'+esc(r.a[1])+'</div><div class="detail">'+esc([r.a[0],r.a[2],r.a[3]].join('  '))+'</div></div>수정</button>';
   let yes=set.has(r.i);
-  return '<button class="row '+(yes?'yes':'')+'" data-i="'+r.i+'" aria-pressed="'+yes+'"><span class="box">'+(yes?tick:'')+'</span><div class="cell"><div class="part">'+esc(r.p)+'</div><div class="detail"><span>'+esc(r.j)+'</span>'+(r.m?'<span class="unit">'+esc(r.m)+'</span>':'')+((r.dup||!r.m)&&r.s?'<span>SIDE '+esc(r.s)+'</span>':'')+(r.dup&&r.b?'<span class="amb">부호 '+esc(r.b)+'</span>':'')+(r.amb?'<span class="amb">구분 보류</span>':'')+'</div></div><span class="qty"><b>'+esc(r.n)+'</b>개</span></button>'
+  return '<button class="row '+(yes?'yes':'')+'" data-i="'+r.i+'" aria-pressed="'+yes+'"><span class="box">'+(yes?tick:'')+'</span><div class="cell"><div class="part">'+esc(r.p)+'</div><div class="detail"><span>'+esc(r.j)+'</span>'+(r.m?'<span class="unit">'+esc(r.m)+'</span>':'')+((r.dup||!r.m)&&r.s?'<span>SIDE '+esc(r.s)+'</span>':'')+(r.dup&&r.b?'<span class="amb">부호 '+esc(r.b)+'</span>':'')+(r.amb?'<span class="amb">동일 행</span>':'')+'</div></div><span class="qty"><b>'+esc(r.n)+'</b>개</span></button>'
  }).join('')||'<div class="empty stack"><p>해당하는 제품이 없습니다.</p><button>전체 목록 보기</button></div>';
  $('more').hidden=limit>=rows.length
 }
@@ -395,7 +408,7 @@ $('menu').onclick=()=>{
   }]])
  }]);
  a.push(['오프라인 사용 안내',how]);
- pop('파일 관리',ctx&&!ctx.d.demo?summary(ctx.d):'<p>완료품 실사 V4.1 · 아이폰 및 안드로이드</p>',a)
+ pop('파일 관리',ctx&&!ctx.d.demo?summary(ctx.d):'<p>공정 확인 V4.1 · 아이폰 및 안드로이드</p>',a)
 };
 navigator.serviceWorker?.register('sw.js');
 window.addEventListener('pageshow',e=>{if(e.persisted&&!ctx)startPage()});

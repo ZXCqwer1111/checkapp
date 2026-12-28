@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103c39">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="완료품 실사">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self'; manifest-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<title>완료품 실사 V4.1 · 아이폰과 안드로이드</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#142f31;--deep:#103c39;--teal:#006854;--soft:#e3f6ee;--muted:#546a6b;--line:#d5e0dc;--light:#f3f6f3;--lime:#beef91}
+html{background:var(--light);color:var(--ink);font:1rem/1.46 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;letter-spacing:-.02em}
+body{margin:0;padding-bottom:calc(44px + env(safe-area-inset-bottom))}
+main{max-width:730px;margin:auto;padding-inline:16px}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit}button{border:1px solid var(--line);border-radius:13px;background:white;padding:11px 15px;min-height:46px;font-weight:670;cursor:pointer;touch-action:manipulation}button:active{filter:brightness(.92)}button:disabled{opacity:.45;cursor:default}
+input{background:white;min-width:0;padding:12px;border-radius:12px;border:1px solid #c4d3d0;width:100%;font-size:1rem}button:focus-visible,input:focus{outline:3px solid #3aa887;outline-offset:1px}
+button svg{flex-shrink:0}svg{display:inline-block;vertical-align:middle}h1,h2,h3,p{margin:0}h1{font-size:1.25rem;letter-spacing:-.045em}h2{letter-spacing:-.055em;font-size:1.39rem;line-height:1.35}small,.sub{font-size:.91rem;color:var(--muted)}b,strong{font-weight:750}
+[hidden]{display:none!important}.wide{display:block;width:100%}.flex,.between,.action{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.action{justify-content:center}.stack>*+*{margin-top:13px}.primary{background:var(--teal);color:white;border-color:transparent}.light{background:var(--lime);color:var(--deep);border:0}.ghost{background:none;color:var(--teal);border:0;padding:6px 8px;font-size:.94rem}.mini{font-size:.89rem;padding:7px 12px;min-height:41px}
+header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:var(--deep);margin-inline:-16px;color:white}
+header button{border-color:#ffffff54;background:#ffffff10;color:white}
+#icon{width:31px;height:31px;color:#b6f395}.badge{font-size:.8rem;font-weight:650;border-radius:6px;background:#d9ece4;color:#175c50;padding:3px 7px;display:inline-block}
+.banner{background:var(--deep);margin-inline:-16px;padding:23px 22px 26px;color:white;position:relative;overflow:hidden;border-radius:0 0 23px 23px}.banner h2{font-size:clamp(1.65rem,6vw,2rem);line-height:1.26}.banner p{color:#d0e4dc;font-size:.98rem;max-width:66%;margin:12px 0 24px}.banner .art{position:absolute;right:10px;top:17px;width:32%;max-width:155px}.banner .action{min-height:54px;font-size:1.07rem}
+.card{border-radius:18px;border:1px solid var(--line);background:white;padding:18px;margin-top:16px} .caps{font-size:.88rem;font-weight:700;color:var(--teal)}.number{font-size:1.62rem;letter-spacing:-.04em}.help{margin-top:20px;color:var(--muted);font-size:.91rem}.rules{list-style:none;padding:0;margin:12px 0 0}.rules li{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}.rules li:last-child{border-bottom:0;padding-bottom:0}.rules .sym{display:grid;place-items:center;width:38px;height:38px;flex:none;background:var(--soft);border-radius:11px;color:var(--teal)}.rules p{margin-top:3px}.bar{height:7px;border-radius:10px;background:#38605c;overflow:hidden;margin-top:11px}.bar span{display:block;width:0;height:100%;background:var(--lime)}.score{background:var(--deep);color:white;padding:8px 17px 17px;margin-inline:-16px}.score small{color:#d2e8e1}.score b{font-size:1.8rem;letter-spacing:-.04em}.score .pct{font-size:1rem;color:#ccf6a7;font-weight:720}.meta{margin-top:9px;gap:7px;font-size:.83rem;flex-wrap:wrap;color:#e2f2ec}.meta button{padding:0;color:white;background:none;border:0;font-size:.88rem;min-height:31px;text-decoration:underline;text-underline-offset:3px}
+#sticky{position:sticky;top:0;background:var(--light);z-index:3;padding-top:12px;border-bottom:1px solid #dde7e3}
+.search{position:relative;flex:1;min-width:0}.search input{height:51px;padding:0 40px;font-size:1.05rem}.search>svg{position:absolute;left:12px;top:15px;color:var(--muted)}#clear{position:absolute;right:1px;top:2px;width:40px;border:0;padding:0;color:var(--muted);font-size:1.3rem}
+#job{max-width:35%;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:51px;padding:6px 10px}#job.active{color:#074e3e;background:#ceefde;border-color:#95c9b4}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);padding-top:10px}#tabs button{font-size:.91rem;min-height:45px;padding:6px 0;background:transparent;color:var(--muted);border:0;border-radius:0;border-bottom:3px solid transparent;line-height:1.25}#tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal);font-weight:780}#tabs span{font-size:.82rem}
+#matches{font-size:.9rem;color:var(--muted)}#rows{padding-bottom:9px}.row{display:flex;width:100%;align-items:center;text-align:left;gap:12px;min-height:83px;margin:0 0 9px;padding:13px 14px;font-weight:500}.box{display:grid;place-items:center;border-radius:9px;width:29px;height:29px;flex:none;border:1.5px solid #b5c8c2;background:#fafcfa}
+.row.yes{background:var(--soft);border-color:#89cdb1}.yes .box{background:var(--teal);border-color:transparent;color:#fff}
+.cell{min-width:0;flex:1;overflow-wrap:anywhere}.part{font-size:1.12rem;letter-spacing:-.01em;line-height:1.22;font-weight:760}.detail{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-weight:550;color:#41575a;font-size:.95rem}.unit{background:#e5eff7;color:#174e75;padding:2px 8px;border-radius:6px;font-weight:710}.qty{min-width:34px;text-align:right;line-height:1.15;font-size:.81rem;color:#57706d}.qty b{display:block;font-size:1.14rem;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:3px}.warn,.error{color:#814304;background:#fff1d7;border-radius:11px;padding:11px;font-size:.93rem}.amb{color:#8d4e0e;font-size:.9rem}.error{background:#ffe7e2;color:#8c291a}.ok{background:var(--soft);padding:12px;color:var(--teal);border-radius:12px}
+#footer{position:sticky;bottom:0;background:var(--light);padding:9px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:4}#footer button{flex:1;white-space:nowrap}#footer #finish{flex:1.7}
+#notice{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;width:max-content;max-width:93vw;transform:translateX(-50%);background:#143d39;color:white;font-size:.92rem;padding:11px 15px;border-radius:14px;z-index:8;pointer-events:none}#notice:empty{display:none}
+dialog{padding:0;border:0;width:min(93vw,470px);color:var(--ink);background:#fff;border-radius:20px;max-height:89vh;max-height:89dvh;overflow:auto;box-shadow:0 20px 90px #0a292e38}dialog::backdrop{background:#142e2fa6}
+.dhead{padding:13px 17px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:1}#dbody{padding:18px;overflow-wrap:anywhere}#dbody label{display:block;font-size:.91rem;font-weight:650}#dbody input{margin-top:5px}#dbody .actions{display:flex;flex-direction:column;gap:9px}.jobbtn{text-align:left;display:flex;justify-content:space-between;gap:9px}.jobbtn span{color:var(--muted);font-size:.91rem}.jobbtn.current{background:#dcf7e8}.empty{text-align:center;padding:28px 10px}.off{font-size:.86rem;line-height:1.55;color:#546a6b;padding:12px 2px}.cut{max-width:58%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.joblist{display:flex;flex-direction:column;gap:6px}
+@media(min-width:740px){main{padding-top:24px}header{border-radius:20px 20px 0 0}.banner{padding:32px}.banner h2 br{display:none}.banner .art{right:34px}.banner .action{max-width:350px}.banner p{max-width:70%}}
+@media(max-width:380px){main{padding-inline:11px}header,.score,.banner{margin-inline:-11px}.row{padding:11px;gap:8px}.part{font-size:1.04rem}#tabs span{display:block}.detail{font-size:.88rem}.banner h2{font-size:1.46rem}.banner .art{width:29%}#footer button{padding:11px 8px}.meta{font-size:.81rem}}
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<main>
+<header class="between"><div class="flex"><svg id="icon" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l13-7 13 7-13 7zM2 9v14l13 7V16m0 14 6-3M28 9v6M9 5l13 7"/><path stroke="white" d="m20 21 4 4 6-7"/></svg><h1>완료품 실사</h1></div><button class="mini" id="menu">파일 관리</button></header>
+<section id="home">
+<div class="banner"><svg class="art" viewBox="0 0 154 155" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" stroke="#82bdac"><path d="m9 113 63-32 74 30-64 33Z" fill="#1f5950"/><path d="M9 113v8l73 32 64-33v-9M82 144v9M24 120v7m17 0v8m19 0v8m38-7v8m18-17v8m17-16v8"/><g id="pkg"><path d="m11 64 31-15 34 15-31 16Z" fill="#addcc9"/><path d="M11 64v36l34 16V80Z" fill="#457e71"/><path d="m45 116 31-16V64L45 80Z" fill="#2a655c"/><path d="m23 58 32 15v11l7-4V70L30 55" fill="#dbf4df"/><path d="m17 87 12 6v9l-12-6Z" fill="#93cbb7"/></g><use href="#pkg" x="35" y="-17"/><use href="#pkg" x="35" y="16"/><use href="#pkg" x="36" y="-54"/><circle cx="118" cy="98" r="23" fill="#beef91" stroke="#103c39" stroke-width="4"/><path d="m107 98 8 8 15-17" stroke="#103c39" stroke-width="5"/></svg>
+<h2>현품표를 보고<br> 한 번에 체크</h2><p>아이폰 · 안드로이드 공용<br>인터넷 연결 없이 사용합니다.</p><button id="open" class="wide action light"><svg width="22" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"><path d="M3 19V5h7l2 3h9v4M3 20l3-9h17l-3 9Z"/></svg>실사 TXT 열기</button></div>
+<section class="card stack" id="recent" hidden></section>
+<div id="problemStart" hidden class="card warn"></div>
+<div class="card stack" id="qaCard"><h2>처음 한 번만 시험하세요</h2><p class="sub" id="qaMsg">아래에서 시험 파일을 저장하고 다시 열어보세요. 회사 자료는 포함되지 않습니다.</p><button id="tryDownload" class="wide">1. 시험 TXT 저장</button><button class="wide" id="tryOpen">2. 저장한 시험 TXT 열기</button><button id="retrySave" class="ghost wide">저장이 안 될 때</button></div>
+<div class="card"><h2>현장에서 이렇게 쓰세요</h2><ul class="rules">
+<li><div class="sym" id="searchPic"></div><div><b>도면번호로 찾기</b><p class="sub">13412처럼 숫자만 입력하거나, 지번과 함께 검색하세요.</p></div></li>
+<li><div class="sym" id="checkPic"></div><div><b>제품을 눌러 확인</b><p class="sub">수량과 모듈을 보고 체크하세요. 다시 누르면 해제됩니다.</p></div></li>
+<li><div class="sym" id="mergePic"></div><div><b>두 기기의 결과 합치기</b><p class="sub">같은 목록을 나눠 조사했다면 파일 관리에서 상대방의 결과 TXT를 합치세요.</p></div></li></ul>
+<button id="demo" class="ghost wide">예시로 연습하기</button></div>
+<div class="off" id="availability" role="status">이 기기에서만 처리합니다. 중간에 멈출 때는 결과 TXT를 기기에 저장하세요.</div>
+<button id="install" class="wide">오프라인 사용 안내</button>
+</section>
+<section id="work" hidden>
+<div class="score"><div class="between"><div><b id="howmany">0</b> <small id="total"></small></div><div id="pcnt" class="pct"></div></div><div class="bar"><span id="fill"></span></div><div class="meta between"><span id="status" role="status"></span><button id="saveTop">결과 저장</button></div></div>
+<div id="unsafe" class="warn" hidden></div>
+<div id="sticky"><div class="flex"><div class="search"><input id="q" type="search" placeholder="도면번호 · 지번" aria-label="도면번호 또는 지번" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" hidden aria-label="검색 지우기">×</button></div><button id="job">전체 지번</button></div><div id="tabs"></div></div>
+<div class="between"><span id="matches"></span><button id="add" class="ghost">＋ 미등록</button></div>
+<div id="rows"></div><button id="more" class="wide" hidden>더 보기</button>
+<div class="flex" id="footer"><button id="undo" disabled>실행 취소</button><button id="finish" class="primary">결과 저장하기</button></div>
+</section></main>
+<dialog id="dialog"><div class="dhead between"><h2 id="dtitle"></h2><button id="close" class="mini">닫기</button></div><div id="dbody" class="stack"></div></dialog>
+<div id="notice" role="status"></div>
+<input id="picker" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+<noscript>미리보기에서는 실행할 수 없습니다. 아이폰은 홈 화면 앱, 안드로이드는 Chrome 등 자바스크립트를 실행할 수 있는 앱에서 이 HTML을 여세요.</noscript>
+<script>
+'use strict';
+const B64=u=>{let t='';for(let i=0;i<u.length;i+=30000)t+=String.fromCharCode(...u.subarray(i,i+30000));return btoa(t)},UN=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derive(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockWith(key,salt,text){const iv=crypto.getRandomValues(new Uint8Array(12));return JSON.stringify({enc:'FA1',s:B64(salt),i:B64(iv),c:B64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text))))})}
+async function seal(text,pw){const salt=crypto.getRandomValues(new Uint8Array(16));return lockWith(await derive(pw,salt),salt,text)}
+async function openWith(key,o){return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:UN(o.i)},key,UN(o.c)))}
+const unseal=async(o,pw)=>openWith(await derive(pw,UN(o.s)),o);
+function askPw(title,twice){return new Promise(res=>{const d=document.createElement('dialog');d.style.cssText='padding:20px;border-radius:14px;border:1px solid #999;max-width:90vw';
+d.innerHTML='<p><b></b></p><input type="password" autocomplete="off" placeholder="비밀번호 (8자 이상)">'+(twice?'<br><input type="password" autocomplete="off" placeholder="한 번 더">':'')+'<p class="m" style="color:#a22"></p><button class="ok">확인</button> <button class="no">취소</button>';
+d.querySelector('b').textContent=title;document.body.append(d);const done=v=>{d.close();d.remove();res(v)};
+d.querySelector('.ok').onclick=()=>{const [a,b]=[...d.querySelectorAll('input')].map(x=>x.value);if(a.length<8||(twice&&a!==b)){d.querySelector('.m').textContent='8자 이상, 두 칸이 같아야 합니다.';return}done(a)};
+d.querySelector('.no').onclick=()=>done(null);d.oncancel=e=>{e.preventDefault();done(null)};d.showModal()})}
+let filePw=null;
+async function decodeNote(raw){let o;try{o=JSON.parse(raw.replace(/^\uFEFF/,''))}catch{return raw}
+if(o?.enc!=='FA1')return raw;let pw=filePw;for(;;){if(pw)try{const t=await unseal(o,pw);filePw=pw;return t}catch{}pw=await askPw('파일 비밀번호');if(!pw)throw Error('비밀번호가 필요합니다.')}}
+
+const VK='field.vault',mem=new Map;let vkey,vsalt,vpw,chain=Promise.resolve();
+const flush=()=>{chain=chain.then(async()=>{localStorage.setItem(VK,await lockWith(vkey,vsalt,JSON.stringify([...mem])))}).catch(()=>alert('자동 저장에 실패했습니다. 지금 결과 TXT를 저장하세요.'))};
+const vault={getItem:k=>mem.get(k)??null,setItem:(k,v)=>{mem.set(k,String(v));flush()},removeItem:k=>{mem.delete(k);flush()}};
+async function unlock(){const raw=localStorage.getItem(VK);for(;;){
+if(!raw){const pw=await askPw('이 휴대폰에서 쓸 비밀번호 (PC와 같게 정하세요)',true);if(!pw)continue;vsalt=crypto.getRandomValues(new Uint8Array(16));vkey=await derive(pw,vsalt);vpw=filePw=pw;return}
+const pw=await askPw('비밀번호');if(!pw){if(confirm('비밀번호를 잊었나요? 확인을 누르면 이 휴대폰의 실사 기록을 모두 지웁니다.')){localStorage.removeItem(VK);location.reload()}continue}
+try{const o=JSON.parse(raw);vsalt=UN(o.s);vkey=await derive(pw,vsalt);for(const [k,v] of JSON.parse(await openWith(vkey,o)))mem.set(k,v);vpw=filePw=pw;return}catch{alert('비밀번호가 다릅니다.')}}}
+addEventListener('storage',e=>{if(e.key===VK)location.reload()});
+
+
+
+const norm=v=>String(v??'').trim().toUpperCase().replace(/\s+/g,''), plain=v=>norm(v).replace(/[-_.()]/g,''),digits=v=>norm(v).replace(/\D/g,''), key=a=>JSON.stringify(a.map(norm));
+function validate(d){
+ if(!d||d.format!=='stock-v1'||!Array.isArray(d.rows)||!Array.isArray(d.marked)||!Array.isArray(d.extra)||!d.rows.length||d.rows.length>50000||typeof d.id!=='string'||!d.id.match(/^[a-z0-9_-]{1,48}$/i))throw Error('실사 목록이나 결과 파일을 선택하세요.');
+ if(d.rows.some(a=>!Array.isArray(a)||a.length!==6||!a.every(v=>typeof v==='string'&&v.length<190)||!a[0]||!a[1])||d.extra.some(a=>!Array.isArray(a)||a.length!==4||!a.every(v=>typeof v==='string'&&v.length<400))||d.marked.some(i=>!Number.isInteger(i)||i<0||i>=d.rows.length)||new Set(d.marked).size!==d.marked.length)throw Error('목록의 행 또는 체크 정보가 올바르지 않습니다.');
+ return d
+}
+
+function parse(txt){
+ let d=validate(JSON.parse(txt.replace(/^\uFEFF/,'')));
+ if(d.demo)throw Error('연습 목록입니다.');
+ return {format:'stock-v1',id:d.id,rows:d.rows,marked:d.marked,extra:d.extra,time:Number(d.time)||Date.now()}
+}
+function counts(rows,fn){const out=new Map;for(const a of rows){let k=fn(a);out.set(k,(out.get(k)||0)+1)}return out}
+function indexData(d){
+ const full=counts(d.rows,key),group=a=>key(a.slice(0,3)),same=counts(d.rows,group);
+ return d.rows.map((a,i)=>{
+  const [j,p,m,s,b,n]=a;
+  return {i,j,p,m,s,b,n,dup:same.get(group(a))>1,amb:full.get(key(a))>1,tokens:[plain(j),plain(p),digits(j),digits(p),plain(m),plain(s),plain(b)]}
+ })
+}
+function mergeResult(d,b){
+ if(d.demo||b.demo||d.id!==b.id||JSON.stringify(d.rows)!==JSON.stringify(b.rows))throw Error('두 기기에서 같은 원본 TXT를 열었는지 확인하세요. 목록 번호, 행 순서 또는 수량이 달라서 합치지 않았습니다.');
+ const marked=new Set(d.marked),extras=new Map(d.extra.map(a=>[JSON.stringify(a),a]));
+ const full=counts(d.rows,key);let both=0;
+ for(const i of b.marked){
+  if(full.get(key(b.rows[i]))!==1)throw Error('동일한 행이 중복된 제품의 체크가 있어 합치지 않았습니다.');
+  if(marked.has(i))both++;marked.add(i)
+ }
+ const oldSize=extras.size;
+ for(const e of b.extra)extras.set(JSON.stringify(e),e);
+ return {marked:Array.from(marked),extra:[...extras.values()],both,plus:marked.size-d.marked.length,notes:extras.size-oldSize}
+}
+const storePrefix='field.mobile.standalone4.';
+const head=storePrefix+'head';
+const slot=(id,k)=>storePrefix+id+'.'+k;
+function checked(storage,k,value){
+ storage.setItem(k,value);
+ if(storage.getItem(k)!==value)throw Error('저장 확인 실패')
+}
+function resume(storage){
+ const id=storage.getItem(head);
+ if(!id)return null;
+ for(const item of ['A','B']){
+  try{
+   const base=JSON.parse(storage.getItem(slot(id,'list'+item)));
+   const state=JSON.parse(storage.getItem(slot(id,'mark'+item)));
+   if(base?.sid!==id||state?.sid!==id||!Number.isInteger(state.rev))continue;
+   const d=validate({format:'stock-v1',id:base.id,rows:base.rows,marked:state.marked,extra:state.extra,time:state.time});
+   if(d){
+    const other=item==='A'?'B':'A';let alt=null;
+    try{
+     const s=JSON.parse(storage.getItem(slot(id,'mark'+other))),b=JSON.parse(storage.getItem(slot(id,'list'+other)));
+     if(b?.sid===id&&s?.sid===id&&Number.isInteger(s.rev))alt={d:validate({format:'stock-v1',id:b.id,rows:b.rows,marked:s.marked,extra:s.extra,time:s.time}),rev:s.rev,id,main:other}
+    }catch{}
+    if(alt&&alt.rev>state.rev)return {...alt,weak:true};
+    return {d,id,rev:state.rev,main:item,weak:!alt||alt.rev!==state.rev}
+   }
+  }catch{}
+ }
+ throw Error('저장된 기록을 읽을 수 없어요. 최근에 내보낸 결과 TXT를 열어 주세요.')
+}
+function snap(id,rev,d){return JSON.stringify({sid:id,rev,marked:d.marked,extra:d.extra,time:d.time})}
+function activate(storage,d){
+ const prev=storage.getItem(head),id=Date.now()+'_'+Math.random().toString(36).slice(2,10);
+ const base=JSON.stringify({sid:id,id:d.id,rows:d.rows});
+ try{
+  for(const x of ['A','B']){
+   checked(storage,slot(id,'list'+x),base);checked(storage,slot(id,'mark'+x),snap(id,1,d))
+  }
+  if(storage.getItem(head)!==prev)throw Error('다른 창에서 목록을 교체했습니다.');
+  checked(storage,head,id)
+ }catch(e){
+  if(storage.getItem(head)!==id)for(const x of ['listA','listB','markA','markB'])storage.removeItem(slot(id,x));
+  throw e
+ }
+ if(prev&&prev!==id)try{for(const x of ['listA','listB','markA','markB'])storage.removeItem(slot(prev,x))}catch{}
+ return {d,id,rev:1,main:'A',weak:false}
+}
+function update(storage,c,next){
+ if(storage.getItem(head)!==c.id)throw Error('다른 창에서 목록을 바꿨습니다. 현재 결과를 내보내고 다시 열어 주세요.');
+ for(const x of ['A','B']){
+  let state;try{state=JSON.parse(storage.getItem(slot(c.id,'mark'+x)))}catch{}
+  if(state&&state.rev>c.rev)throw Error('다른 창에서 더 최근에 체크했어요. 새로고침한 다음 계속하세요.')
+ }
+ const to=c.main==='A'?'B':'A',s=snap(c.id,c.rev+1,next);
+ if(c.weak)checked(storage,slot(c.id,'list'+to),JSON.stringify({sid:c.id,id:next.id,rows:next.rows}));
+ checked(storage,slot(c.id,'mark'+to),s);
+ let weak=false;try{checked(storage,slot(c.id,'mark'+c.main),s)}catch{weak=true}
+ return {d:next,id:c.id,rev:c.rev+1,main:to,weak}
+}
+
+
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>n.toLocaleString('ko-KR');
+const glyph=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+const searchIcon=glyph('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>'), tick=glyph('<path d="m4 12 5 5L20 6"/>');
+$('searchPic').innerHTML=searchIcon;$('checkPic').innerHTML=tick;$('mergePic').innerHTML=glyph('<rect x="3" y="3" width="12" height="12" rx="3"/><path d="M19 9c1 0 2 1 2 3v6q0 3-3 3h-6q-3 0-3-2"/>');
+$('q').insertAdjacentHTML('beforebegin',searchIcon);
+let ctx=null,idx=[],tab=0,filter='',limit=55,undo=null,timer,weakStart=false;
+const dialog=$('dialog');
+function toast(msg){clearTimeout(timer);$('notice').textContent=msg;timer=setTimeout(()=>$('notice').textContent='',2100)}
+function pop(title,html,actions=[]){
+ $('dtitle').textContent=title;$('dbody').innerHTML=html;
+ const buttons=document.createElement('div');buttons.className='actions';
+ for(const [label,fn,primary] of actions){
+  const b=document.createElement('button');b.textContent=label;if(primary)b.className='primary';
+  b.onclick=()=>{try{Promise.resolve(fn()).catch(oops)}catch(e){oops(e)}};buttons.append(b)
+ }
+ if(actions.length)$('dbody').append(buttons);
+ if(!dialog.open)dialog.showModal();dialog.scrollTop=0
+}
+function oops(e){pop('확인해 주세요','<p>'+esc(e.message||e)+'</p>')}
+function closeDlg(){if(dialog.open)dialog.close()}
+$('close').onclick=closeDlg;
+function summary(d){
+ const a=d.rows[d.marked[d.marked.length-1]];
+ return '<p class="number"><strong>'+fmt(d.marked.length)+'</strong> <small>/ '+fmt(d.rows.length)+'건 확인</small></p><p class="sub">미등록 '+d.extra.length+'건 · 목록 '+esc(d.id)+'</p>'+(a?'<p class="sub">마지막 체크 · '+esc(a[1]+' '+a[0]+' '+a[2])+'</p>':'')
+}
+function getRecent(){
+ try{return resume(vault)}catch(e){$('problemStart').hidden=false;$('problemStart').textContent='기기 저장소 확인 필요. 최신 결과 TXT를 따로 보관하세요.';weakStart=true;return null}
+}
+function startPage(){
+ $('work').hidden=true;$('home').hidden=false;$('problemStart').hidden=true;ctx=null;weakStart=false;
+ const last=getRecent(),recent=$('recent');
+ recent.hidden=!last;if(last){
+  recent.innerHTML='<div class="caps">이 기기의 최근 실사</div>'+summary(last.d)+'<p class="sub">'+esc(new Date(last.d.time).toLocaleString('ko-KR'))+'</p><button class="wide primary" id="resume">이어서 실사</button>';
+  $('resume').onclick=()=>{const c=getRecent();if(c)begin(c)}
+ }
+ window.scrollTo(0,0)
+}
+function begin(c){
+ closeDlg();ctx=c;idx=indexData(c.d);tab=0;filter='';limit=55;undo=null;$('q').value='';
+ $('home').hidden=true;$('work').hidden=false;render();window.scrollTo(0,0);
+ if(!c.d.demo&&!c.temporary)try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+}
+function importData(d){
+ try{begin(activate(vault,d))}catch(e){
+  pop('자동 저장이 지원되지 않아요','<p>앱을 닫으면 새 작업이 사라질 수 있습니다. 저장 공간과 다른 브라우저도 확인해 보세요.</p><p class="warn">임시 모드는 매번 결과 TXT를 별도로 저장해야 합니다.</p>',[['임시 모드로 열기',()=>begin({d,temporary:true})],['취소',closeDlg,true]])
+ }
+}
+function pick(join=false,testOnly=false){
+ closeDlg();const f=$('picker');f.value='';
+ f.onchange=async()=>{
+  const file=f.files[0];if(!file)return;
+  try{
+   if(file.size>20000000)throw Error('20MB 이하의 TXT 파일을 선택해 주세요.');
+   const raw=await decodeNote(await file.text());
+   if(raw.replace(/^\uFEFF/,'').trim()===testText){
+    try{if(directSave)localStorage.setItem('offlineV41.saveMode','inline')}catch{}
+    $('qaMsg').textContent='저장과 다시 열기 성공. 이제 실사 목록을 여세요.';$('tryDownload').hidden=true;$('tryOpen').hidden=true;$('retrySave').hidden=true;
+    pop('파일 저장 · 열기 성공','<p>이제 PC용 V4에서 만든 목록을 여세요. 실사 중간에도 결과 TXT를 별도로 저장하세요.</p>',[['실사 TXT 열기',()=>pick(),true],['닫기',closeDlg]]);return
+   }
+   if(testOnly)throw Error('실사_저장시험.txt를 선택하세요. 다른 파일을 선택해도 기존 기록은 바뀌지 않습니다.');
+   let d;try{d=parse(raw)}catch{throw Error('PC에서 만든 실사 목록 또는 저장한 결과 TXT를 선택하세요.')}
+   if(join){
+    if(!ctx||ctx.d.demo)throw Error('먼저 본인의 실사 목록을 여세요.');
+    const r=mergeResult(ctx.d,d);
+    pop('두 기기 결과 합치기','<div class="ok">현재 '+ctx.d.marked.length+'건 + 추가 '+r.plus+'건 = <b>'+r.marked.length+'건</b></div><p>양쪽 모두 체크한 '+r.both+'건은 한 번만 셉니다. 메모 '+r.notes+'건이 추가됩니다.</p><p class="sub">어느 한쪽에서 체크한 제품은 확인 상태로 남습니다. 양쪽 결과 파일은 그대로 보관하세요.</p>',[['결과 합치기',()=>commit(r.marked,r.extra,'결과를 합쳤어요'),true]]);
+    return
+   }
+   const older=ctx&&!ctx.d.demo?ctx:getRecent();
+   const actions=[];
+   if(older&&(older.d.marked.length||older.d.extra.length)){
+    actions.push(['기존 결과 백업',()=>exportMenu(older.d)]);
+    if(older.d.id===d.id&&JSON.stringify(older.d.rows)===JSON.stringify(d.rows)){
+     const m=mergeResult(older.d,d);
+     actions.push(['기존 체크와 합치기 · '+m.marked.length+'건',()=>{begin(older);commit(m.marked,m.extra,'결과를 합쳤어요')},true])
+    }
+   }
+   actions.push([older?'이 파일로 교체':'실사 시작',()=>importData(d),!older]);
+   pop('선택한 실사 파일','<p class="sub">'+esc(file.name)+'</p>'+summary(d)+(older?'<div class="warn">이 파일로 교체하면 이 기기의 최근 실사 '+older.d.marked.length+'건이 바뀝니다. 먼저 기존 결과를 백업하세요.</div>':''),actions)
+  }catch(e){oops(e)}
+ };
+ f.click()
+}
+$('open').onclick=()=>pick();
+function save(d){
+ if(!ctx.d.demo&&!ctx.temporary)ctx=update(vault,ctx,d);
+ else ctx={...ctx,d}
+}
+function commit(marked,extra,msg,back=false){
+ const prev=ctx.d;
+ try{save({...prev,marked,extra,time:Date.now()})}catch(e){
+  pop('변경을 저장하지 못했어요','<p>마지막 입력을 반영하지 않았습니다. 직전 기록을 먼저 파일로 저장하세요.</p><p class="sub">'+esc(e.message)+'</p>',[['직전 결과 저장',()=>exportMenu(prev),true]]);return false
+ }
+ undo=back?null:prev;closeDlg();render();toast(msg);return true
+}
+function action(i){
+ const r=idx[i];if(!r)return;
+ if(r.amb){pop('구분 보류','<p>수량과 부호까지 같은 제품이 여러 행입니다. 자동 체크를 보류하고 메모로 남기세요.</p>',[['미등록 작성',()=>memo(-1,[r.j,r.p,r.m,[r.b,r.s,r.n+'개'].join(' ')]),true]]);return}
+ const next=new Set(ctx.d.marked),yes=next.has(i);
+ if(yes)next.delete(i);else next.add(i);
+ commit([...next],ctx.d.extra,(yes?'체크 해제 · ':'확인 · ')+r.j+'  '+(r.m||r.n+'개'))
+}
+$('undo').onclick=()=>{if(undo)commit(undo.marked,undo.extra,'직전 작업을 취소했습니다',true)};
+function memo(i=-1,pre){
+ const add=i<0,d=ctx.d,fields=add?(pre||[filter,$('q').value,'','']):d.extra[i];
+ const buttons=[['메모 저장',()=>{
+  const next=[0,1,2,3].map(k=>$('v'+k).value.trim());if(!next[1]){$('v1').focus();return}
+  const a=d.extra.slice();if(add)a.push(next);else a[i]=next;
+  commit(d.marked,a,'메모 저장됨')
+ },true]];
+ if(!add)buttons.push(['메모 삭제',()=>{if(confirm('이 메모를 삭제할까요?'))commit(d.marked,d.extra.filter((_,k)=>k!==i),'메모가 삭제됐어요')}]);
+ pop(add?'미등록 제품':'메모 수정',['지번','도면번호 (필수)','모듈','부호 · 수량 · 메모'].map((t,k)=>'<label>'+t+'<input maxlength="399" id="v'+k+'" value="'+esc(fields[k])+'"></label>').join('')+'<p class="sub">미등록 건은 PC 대조표에 별도로 남습니다.</p>',buttons)
+}
+$('add').onclick=()=>memo();
+function reset(){limit=55;render();window.scrollTo(0,0)}
+$('q').oninput=reset;$('clear').onclick=()=>{$('q').value='';reset();$('q').focus()};
+$('more').onclick=()=>{limit+=70;render()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=+b.dataset.tab;reset()}};
+$('rows').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.i!=null){action(+b.dataset.i);return}
+ if(b.dataset.m!=null){memo(+b.dataset.m);return}
+ tab=0;filter='';$('q').value='';reset()
+};
+$('job').onclick=()=>{
+ const n=counts(ctx.d.rows,a=>a[0]),jobs=['',...[...n.keys()].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}))];
+ pop('지번 선택','<input placeholder="지번 검색" id="jobQ" inputmode="text"><div id="jobs" class="joblist"></div>');
+ function show(){const q=plain($('jobQ').value);$('jobs').innerHTML=jobs.map((v,i)=>i&&!plain(v).includes(q)?'':'<button data-n="'+i+'" class="jobbtn '+(filter===v?'current':'')+'">'+esc(v||'전체 지번')+'<span>'+fmt(i?n.get(v):idx.length)+'행</span></button>').join('')}
+ $('jobQ').oninput=show;$('jobs').onclick=e=>{let b=e.target.closest('button');if(b){filter=jobs[+b.dataset.n];closeDlg();reset()}};show()
+};
+function render(){
+ const d=ctx.d,set=new Set(d.marked),f=100*set.size/idx.length;
+ $('howmany').textContent=fmt(set.size);$('total').textContent='/ '+fmt(idx.length)+'건 확인';
+ $('pcnt').textContent=f.toFixed(1)+'%';$('fill').style.width=f+'%';
+ $('status').textContent=d.demo?'연습 중 · 저장 안 함':ctx.temporary?'임시 작업':ctx.weak?'저장본 1개 확인':'브라우저 임시 저장됨';
+ $('unsafe').hidden=!ctx.weak&&!ctx.temporary;
+ $('unsafe').textContent=ctx.temporary?'임시 모드입니다. 수시로 결과 TXT를 저장하세요. 화면을 닫으면 작업이 사라집니다.':'저장본 한쪽만 확인됩니다. 결과 파일을 백업하세요.';
+ $('undo').disabled=!undo;$('saveTop').textContent=d.demo?'연습 종료':'결과 저장';$('finish').textContent=d.demo?'연습 종료':'결과 저장하기';
+ $('tabs').innerHTML=['전체','미확인','확인','미등록'].map((x,i)=>'<button data-tab="'+i+'" aria-pressed="'+(tab===i)+'">'+x+' <span>'+fmt([idx.length,idx.length-set.size,set.size,d.extra.length][i])+'</span></button>').join('');
+ const terms=$('q').value.trim().split(/\s+/).map(plain).filter(Boolean);
+ $('clear').hidden=!$('q').value;
+ $('job').textContent=filter||'전체 지번';$('job').classList.toggle('active',!!filter);$('job').hidden=tab===3;
+ const rows=tab===3?d.extra.map((a,i)=>({a,i})).filter(x=>terms.every(t=>x.a.some(v=>plain(v).includes(t)))):idx.filter(x=>(!filter||x.j===filter)&&(tab===0||set.has(x.i)===(tab===2))&&terms.every(t=>x.tokens.some(v=>v.includes(t))));
+ $('matches').textContent=(filter&&tab!==3?filter+' · ':'')+fmt(rows.length)+'건';
+ $('rows').innerHTML=rows.slice(0,limit).map(r=>{
+  if(tab===3)return '<button class="row" data-m="'+r.i+'"><div class="cell"><div class="part">'+esc(r.a[1])+'</div><div class="detail">'+esc([r.a[0],r.a[2],r.a[3]].join('  '))+'</div></div>수정</button>';
+  let yes=set.has(r.i);
+  return '<button class="row '+(yes?'yes':'')+'" data-i="'+r.i+'" aria-pressed="'+yes+'"><span class="box">'+(yes?tick:'')+'</span><div class="cell"><div class="part">'+esc(r.p)+'</div><div class="detail"><span>'+esc(r.j)+'</span>'+(r.m?'<span class="unit">'+esc(r.m)+'</span>':'')+((r.dup||!r.m)&&r.s?'<span>SIDE '+esc(r.s)+'</span>':'')+(r.dup&&r.b?'<span class="amb">부호 '+esc(r.b)+'</span>':'')+(r.amb?'<span class="amb">구분 보류</span>':'')+'</div></div><span class="qty"><b>'+esc(r.n)+'</b>개</span></button>'
+ }).join('')||'<div class="empty stack"><p>해당하는 제품이 없습니다.</p><button>전체 목록 보기</button></div>';
+ $('more').hidden=limit>=rows.length
+}
+
+function leave(){
+ if(ctx?.temporary&&!confirm('임시 기록은 사라집니다. 결과 파일을 저장했나요?'))return;
+ closeDlg();startPage()
+}
+const testText=JSON.stringify({format:'local-test-only',title:'실사 저장 확인용 파일',v:1});
+$('tryOpen').onclick=()=>pick(false,true);
+$('retrySave').onclick=()=>pop('저장 확인 방법','<p>아이폰에서는 Folio의 다운로드 목록을 열고 시험 TXT를 ‘나의 iPhone’에 저장하세요. 안드로이드에서는 다운로드 폴더를 확인하세요.</p><p>파일이 안 보이면 아래 버튼으로 새 창 없이 저장을 시도해 보세요. 저장 후에는 파일을 다시 열어 확인하세요.</p><p class="warn">시험 파일을 다시 열 수 없으면 실제 실사를 시작하지 마세요.</p>',[['새 창 없이 시험 저장',()=>{directSave=true;$('tryDownload').onclick();closeDlg()},true]]);
+let directSave=false;
+try{directSave=localStorage.getItem('offlineV41.saveMode')==='inline'}catch{}
+function saveOnPhone(name,blob){
+const file=new File([blob],name,{type:'text/plain'});
+if(navigator.canShare?.({files:[file]})){navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')oops(e)});return}
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.rel='noopener';if(!directSave)a.target='_blank';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),90000)
+}
+$('tryDownload').onclick=()=>{
+ try{saveOnPhone('실사_저장시험.txt',new Blob([testText],{type:'text/plain;charset=utf-8'}));
+ $('qaMsg').textContent='저장한 실사_저장시험.txt를 2번 버튼으로 여세요. 아이폰은 ‘나의 iPhone’, 안드로이드는 다운로드 폴더를 확인하세요.'}
+ catch(e){oops(e)}
+};
+async function exportMenu(d=ctx?.d){
+ if(!d||d.demo){leave();return}
+ const t=new Date(),stamp=[t.getFullYear(),t.getMonth()+1,t.getDate(),'-',t.getHours(),t.getMinutes(),t.getSeconds()].map(x=>typeof x==='number'?String(x).padStart(2,'0'):x).join('');
+ const name='실사결과_'+d.marked.length+'건_'+stamp+'.txt',blob=new Blob([await seal(JSON.stringify(d),vpw)],{type:'text/plain;charset=utf-8'});
+ const actions=[['결과 TXT 저장',()=>{
+  saveOnPhone(name,blob);
+  closeDlg();toast('결과 TXT가 저장됐는지 확인하세요')
+ },true]];
+ actions.push(['화면으로 돌아가기',closeDlg]);
+ pop('결과 저장',summary(d)+'<p>저장 후에도 체크를 계속할 수 있어요. 다운로드한 TXT를 PC로 옮기세요.</p><p class="sub">'+esc(name)+'</p>',actions)
+}
+$('saveTop').onclick=$('finish').onclick=()=>exportMenu();
+$('demo').onclick=()=>begin({d:{format:'stock-v1',demo:true,id:'sample',rows:[
+ ['QA00-0001XX','TEST00-134-12A','16A','','','2'],['QA00-0001XX','TEST00-134-12A','16B','','','2'],
+ ['QA00-0002XX','TEST00-134-12A','','L','01','4'],['QA00-0002XX','TEST00-134-12A','','R','02','4'],
+ ['QA00-0003XX','TEST00-200-03B','','','','1'],['QA00-0003XX','TEST00-200-03B','','','','6'],
+ ['QA00-0004XX','TEST00-420-10C','A1','','','3'],['QA00-0004XX','TEST00-420-10C','A1','','','3']
+ ],marked:[],extra:[],time:Date.now()}});
+function how(){pop('사용 안내','<p><b>설치</b><br>아이폰은 Safari의 공유 → 홈 화면에 추가, 안드로이드는 Chrome 메뉴 → 앱 설치를 누르세요. 이후에는 홈 화면 아이콘으로만 여세요.</p><p><b>실사</b><br>PC에서 만든 TXT를 휴대폰에 옮겨 실사 TXT 열기를 누르세요.</p><p><b>보관</b><br>중간에도 결과 TXT를 저장하세요. 저장할 때 개인 클라우드나 메신저는 고르지 마세요.</p>',[['확인',closeDlg,true]])}
+$('install').onclick=how;
+$('menu').onclick=()=>{
+ const a=[];
+ if(ctx&&!ctx.d.demo){
+  a.push(['결과 TXT 저장',()=>exportMenu(),true],['다른 기기 결과 합치기',()=>pick(true)])
+ }
+ if(!ctx?.d.demo)a.push(['실사 TXT 열기',()=>pick(false),!ctx]);
+ if(ctx)a.push([ctx.d.demo?'연습 종료':'처음으로',leave]);
+ else if(getRecent())a.push(['이어서 실사',()=>{const c=getRecent();if(c)begin(c)}],['이 기기 기록 지우기',()=>{
+  const c=getRecent();if(!c)return;
+  pop('최근 실사 지우기',summary(c.d)+'<p>결과를 별도로 저장한 뒤 지우세요. 이 주소에 저장된 최근 실사만 삭제됩니다.</p>',[['먼저 결과 저장',()=>exportMenu(c.d),true],['이 기록 지우기',()=>{
+    if(vault.getItem(head)!==c.id)throw Error('다시 열어 확인해 주세요.');
+    for(const x of ['listA','listB','markA','markB'])vault.removeItem(slot(c.id,x));
+    vault.removeItem(head);leave()
+  }]])
+ }]);
+ a.push(['오프라인 사용 안내',how]);
+ pop('파일 관리',ctx&&!ctx.d.demo?summary(ctx.d):'<p>완료품 실사 V4.1 · 아이폰 및 안드로이드</p>',a)
+};
+navigator.serviceWorker?.register('sw.js');
+window.addEventListener('pageshow',e=>{if(e.persisted&&!ctx)startPage()});
+unlock().then(startPage);
+</script></body></html>

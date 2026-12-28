@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#6e2f1b">
+<meta name="theme-color" content="#faf9f5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공정 확인">
@@ -38,7 +38,18 @@ dialog{padding:0;border:0;width:min(93vw,470px);color:var(--ink);background:#fff
 .dhead{padding:13px 17px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:1}#dbody{padding:18px;overflow-wrap:anywhere}#dbody label{display:block;font-size:.91rem;font-weight:650}#dbody input{margin-top:5px}#dbody .actions{display:flex;flex-direction:column;gap:9px}.jobbtn{text-align:left;display:flex;justify-content:space-between;gap:9px}.jobbtn span{color:var(--muted);font-size:.91rem}.jobbtn.current{background:#dcf7e8}.empty{text-align:center;padding:28px 10px}.off{font-size:.86rem;line-height:1.55;color:#546a6b;padding:12px 2px}.cut{max-width:58%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.joblist{display:flex;flex-direction:column;gap:6px}
 @media(min-width:740px){main{padding-top:24px}header{border-radius:20px 20px 0 0}.banner{padding:32px}.banner h2 br{display:none}.banner .art{right:34px}.banner .action{max-width:350px}.banner p{max-width:70%}}
 @media(max-width:380px){main{padding-inline:11px}header,.score,.banner{margin-inline:-11px}.row{padding:11px;gap:8px}.part{font-size:1.04rem}#tabs span{display:block}.detail{font-size:.88rem}.banner h2{font-size:1.46rem}.banner .art{width:29%}#footer button{padding:11px 8px}.meta{font-size:.81rem}}
-</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>#rows button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rows .box{min-width:34px;min-height:34px}</style><style>:root{--deep:#6e2f1b;--teal:#a0462c;--soft:#fbe9e2;--light:#d97757;--line:#e8cfc5;--muted:#5f4a43;--ink:#2b1a15;--lime:#ffe3d6}html,body{background:#d97757!important}.row,.row.yes{color:var(--ink)}.row.yes{background:#fbe9e2!important;border-color:#a0462c!important}#home>p,#home>h2,#home>h3,#home summary,#matches,.empty,#tabs button,#tabs button span,#add{color:#2b1a15!important}</style></head>
+</style><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><style>#rows button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rows .box{min-width:34px;min-height:34px}</style><style>:root{--ink:#1f1e1d;--deep:#faf9f5;--teal:#c6613f;--soft:#f3e9e3;--light:#faf9f5;--line:#e8e6dc;--muted:#73726c;--lime:#c6613f}
+html,body{background:#faf9f5!important;color:var(--ink)}
+header{background:#faf9f5!important;color:var(--ink)!important;border-radius:0!important;border-bottom:1px solid var(--line)}
+header *{color:var(--ink)!important}header button{background:#fff!important;border:1px solid var(--line)!important}
+header progress,header [role=progressbar]{background:#e8e6dc}
+#home>h1,#home h2{font-family:Georgia,'Noto Serif KR',serif;font-weight:600;letter-spacing:-.01em;color:var(--ink)!important}
+#home h1,#home h1+p,#home header+* h1{color:var(--ink)!important}
+button,input,select,textarea,dialog{border-radius:12px!important;box-shadow:none!important}
+.row,.row.yes{box-shadow:none!important;border:1px solid var(--line)!important;background:#fff!important}
+.row.yes{background:#f5ebe5!important;border-color:#d97757!important}
+.yes .box{background:#d97757!important}
+#home svg.art,#home .art{display:none}.banner,.banner *:not(button):not(button *),.score,.score *{color:#1f1e1d!important}</style></head>
 <body>
 <main>
 <header class="between"><div class="flex"><svg id="icon" viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l13-7 13 7-13 7zM2 9v14l13 7V16m0 14 6-3M28 9v6M9 5l13 7"/><path stroke="white" d="m20 21 4 4 6-7"/></svg><h1>공정 확인</h1></div><button class="mini" id="menu">파일 관리</button></header>

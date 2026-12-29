@@ -109,6 +109,7 @@ dialog.pw{padding:24px 20px 20px}
 #aim:after{content:"";position:absolute;left:5%;right:5%;top:50%;height:2px;background:#ff4d3d}
 #cam.live #aim{display:block}
 #camStart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#0d0d0d;border:0;min-height:58px;padding:12px 34px;font-size:1.15rem;white-space:nowrap}
+#camHint{position:absolute;left:50%;top:7px;transform:translateX(-50%);background:#ffd84d;color:#0d0d0d;font-weight:700;border-radius:999px;padding:4px 14px;white-space:nowrap}
 #hit{border-radius:0;position:absolute;left:0;right:0;bottom:0;padding:9px 16px 11px;color:#fff;background:#333}
 #hit b{display:block;font-size:1.3rem;line-height:1.25;letter-spacing:0}#hit span{display:block;font-size:.86rem;opacity:.94;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hit.ok,#hit.all{background:#14803c}#hit.dup{background:#5a5a5a}#hit.bad{background:#c02b1d}
@@ -151,8 +152,8 @@ dialog.pw{padding:24px 20px 20px}
 </section>
 <section id="ship" hidden>
 <div class="score"><div class="between"><div><b id="sCount">0</b> <small id="sTotal"></small></div><div id="sLeft" class="pct"></div></div><div class="bar"><span id="sFill"></span></div></div>
-<div id="cam"><video id="vid" playsinline muted autoplay disablepictureinpicture></video><div id="aim"></div><button id="camStart" class="primary">스캔 시작</button><div id="hit" role="status" hidden></div></div>
-<div id="camTools" hidden><button id="camStop">멈춤</button><button id="torch" hidden>조명</button><button id="zoom" hidden>확대</button><button id="lens" hidden>렌즈</button></div>
+<div id="cam"><video id="vid" playsinline muted autoplay disablepictureinpicture></video><div id="aim"></div><div id="camHint" hidden></div><button id="camStart" class="primary">스캔 시작</button><div id="hit" role="status" hidden></div></div>
+<div id="camTools" hidden><button id="camStop">멈춤</button><button id="torch" hidden>조명</button><button id="zoom">확대</button><button id="lens" hidden>렌즈</button></div>
 <form id="typeForm"><input id="typed" type="text" placeholder="번호 직접 입력 · 블루투스 스캐너" aria-label="바코드 번호" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button>입력</button></form>
 <div id="sTabs" class="tabs"></div><div id="sJobs" hidden></div>
 <div id="sRows"></div><button id="sMore" class="wide" hidden>더 보기</button>
@@ -511,7 +512,7 @@ $('menu').onclick=()=>{
   }]])
  }]);
  a.push(['오프라인 사용 안내',how]);
- pop('파일 관리',ctx&&!ctx.d.demo?summary(ctx.d):'<p>가람 워크프로세스 V6</p>',a)
+ pop('파일 관리',ctx&&!ctx.d.demo?summary(ctx.d):'<p>가람 워크프로세스 V6.1</p>',a)
 };
 // ===== 바코드(Code 39) 판독 =====
 const C39=(()=>{
@@ -578,14 +579,14 @@ return {line,edges,EN,AL};
 })();
 // 화면 한 장에서 여러 각도의 선을 훑어 Code 39를 읽는다. g는 RGBA(st=4) 또는 회색(st=1)
 const lineBuf=new Float32Array(8400),lineSharp=new Float32Array(8400);
-function scanFrame(g,W,H,{st=4,angs=[0,3,-3],offs=[0,.08,-.08,.16,-.16,.25,-.25,.35,-.35],need=2,min=4}={}){
- const votes=new Map,cx=W/2,cy=H/2,o1=st>1?1:0,row=W*st;
+function scanFrame(g,W,H,{st=4,angs=[0,3,-3],offs=[0,.08,-.08,.16,-.16,.25,-.25,.35,-.35],need=2,min=4,x0=0,x1=W}={}){
+ const votes=new Map,cx=(x0+x1)/2,cy=H/2,o1=st>1?1:0,row=W*st;
  for(const a of angs){
   const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);
   for(const o of offs){
    const ox=cx-s*o*H,oy=cy+c*o*H;let t0=-1e9,t1=1e9;
    const lim=(p,d,hi)=>{if(Math.abs(d)<1e-6){if(p<1||p>hi-2)t1=-1e9;return}let u=(1-p)/d,v=(hi-3-p)/d;if(u>v)[u,v]=[v,u];if(u>t0)t0=u;if(v<t1)t1=v};
-   lim(ox,c,W);lim(oy,s,H);
+   lim(ox-x0,c,x1-x0);lim(oy,s,H);
    const n=Math.min(4190,Math.floor(t1-t0));if(n<120)continue;
    let x=ox+t0*c,y=oy+t0*s;
    for(let i=0;i<n;i++,x+=c,y+=s){
@@ -605,8 +606,160 @@ function scanFrame(g,W,H,{st=4,angs=[0,3,-3],offs=[0,.08,-.08,.16,-.16,.25,-.25,
  let best=null;for(const [t,v] of votes)if(!best||v>best.votes)best={text:t,votes:v};
  return best
 }
+// ===== 화소가 모자라거나 흐린 화면용 판독 =====
+// 1) 줄무늬 방향으로 바코드 위치와 기울기를 찾고 2) 막대 방향으로 여러 줄을 평균 내 잡음을 줄이고
+// 3) 글자 21개의 자리를 고정한 채 각 자리에 어떤 글자 무늬가 가장 잘 맞는지 점수로 정한다.
+const SOFT=(()=>{
+const AL=C39.AL,WIDE=2.96,GAP=3.77,CHAR=6+3*WIDE,PITCH=CHAR+GAP,Q=8,PAD=1.6,SIG=[.45,.65,.85,1.1];
+const erf=x=>{const t=1/(1+.5*Math.abs(x)),r=1-t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:-r};
+const NT=Math.ceil((CHAR+2*PAD)*Q)+2,T=SIG.map(()=>[]);
+function tpl(si,c){ // 글자 c의 막대 무늬(어두움=1)를 흐림 정도 si로 만든 표
+ let t=T[si][c];if(t)return t;t=T[si][c]=new Float32Array(NT);
+ const k=1/(SIG[si]*Math.SQRT2),b=[];let x=0;b.push([-GAP-1,-GAP]);
+ for(let i=0;i<9;i++){const w=(C39.EN[c]>>(8-i))&1?WIDE:1;if(!(i&1))b.push([x,x+w]);x+=w}
+ b.push([CHAR+GAP,CHAR+GAP+1]);
+ for(let j=0;j<NT;j++){const u=j/Q-PAD;let v=0;for(const [p,q] of b)v+=.5*(erf((q-u)*k)-erf((p-u)*k));t[j]=v}
+ return t
+}
+const oneSse=new Float64Array(3);
+// 자리 X(첫 막대 시작), 배율 p에서 글자 c가 설명하지 못하는 비율(0=완벽)
+function miss(s,n,X,p,si,c){
+ const t=tpl(si,c),a=Math.ceil(X-PAD*p),b=Math.floor(X+(CHAR+PAD)*p);if(a<0||b>=n)return 1;
+ let m=0,S=0,U=0,SS=0,UU=0,SU=0,f=((a-X)/p+PAD)*Q;const d=Q/p;
+ for(let i=a;i<=b;i++,f+=d){const j=f|0,r=f-j,u=t[j]*(1-r)+(t[j+1]||0)*r,v=s[i];S+=v;U+=u;SS+=v*v;UU+=u*u;SU+=v*u;m++}
+ const vs=SS-S*S/m,vu=UU-U*U/m,cv=SU-S*U/m;oneSse[0]=vs;oneSse[1]=m;
+ return cv>=0||vs<=0?1:1-cv*cv/(vs*vu) // 막대는 어두워야 하므로 음의 상관만 인정
+}
+function find(g,W,H,st){ // 줄무늬 방향과 위치
+ const B=20,bw=W/B|0,bh=H/B|0,o=st>1?1:0,row=W*st,cell=[];let top=0;
+ for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){
+  let xx=0,yy=0,xy=0,ab=0,m=0;
+  for(let y=Math.max(1,by*B);y<Math.min(H-1,by*B+B);y+=3)for(let x=Math.max(1,bx*B),p=y*row+x*st+o,e=Math.min(W-1,bx*B+B);x<e;x++,p+=st){const a=g[p+st]-g[p-st],b=g[p+row]-g[p-row];xx+=a*a;yy+=b*b;xy+=a*b;ab+=Math.sqrt(a*a+b*b);m++}
+  const e=xx+yy,dense=e?ab*ab/(m*e):0;if(dense<.42)continue; // 표의 선처럼 드문 줄은 버리고 빽빽한 무늬만 남긴다
+  const c=e?Math.hypot(xx-yy,2*xy)/e:0;if(e>top)top=e;cell.push({x:(bx+.5)*B,y:(by+.5)*B,xx,yy,xy,e,c,t:.5*Math.atan2(2*xy,xx-yy)})
+ }
+ const ok=cell.filter(q=>q.c>.5&&q.e>top*.02);if(ok.length<6)return [];
+ const near=(a,b)=>{let d=Math.abs(a-b)%Math.PI;return Math.min(d,Math.PI-d)};
+ const hist=new Float64Array(36);for(const q of ok)hist[((q.t/Math.PI+1)*36|0)%36]+=Math.pow(q.e,.25)*q.c;
+ const val=i=>hist[i]+(hist[(i+1)%36]+hist[(i+35)%36])*.7,peak=[...hist.keys()].sort((a,b)=>val(b)-val(a)),dirs=[];
+ for(const i of peak){if(dirs.length<3&&val(i)>0&&dirs.every(j=>Math.min((i-j+36)%36,(j-i+36)%36)>4))dirs.push(i)}
+ const cx=W/2,cy=H/2,out=[];
+ for(const d0 of dirs){
+  let th=(d0+.5)/36*Math.PI;if(th>Math.PI/2)th-=Math.PI;
+  const all=ok.filter(q=>near(q.t,th)<.24);if(all.length<6)continue;
+  const band=new Map,c=Math.cos(th),s=Math.sin(th);
+  for(const q of all){q.v=-(q.x-cx)*s+(q.y-cy)*c;const k=Math.round(q.v/B);for(const [d,w] of [[-1,.6],[0,1],[1,.6]])band.set(k+d,(band.get(k+d)||0)+w*Math.pow(q.e,.25)*(1-.35*Math.min(1,Math.abs(q.v)/(H/2))))}
+  const ks=[];for(const k of [...band.keys()].sort((a,b)=>band.get(b)-band.get(a)))if(ks.length<2&&ks.every(j=>Math.abs(j-k)>3))ks.push(k);
+  for(const k0 of ks){
+   const sel=all.filter(q=>Math.abs(q.v-k0*B)<=B*2);if(sel.length<5)continue;
+   let xx=0,yy=0,xy=0,w=0;for(const q of sel){xx+=q.xx;yy+=q.yy;xy+=q.xy;w+=q.e}
+   let t=.5*Math.atan2(2*xy,xx-yy);if(t>Math.PI/2)t-=Math.PI;if(t<=-Math.PI/2)t+=Math.PI;
+   const c2=Math.cos(t),s2=Math.sin(t);let v0=0;for(const q of sel)v0+=(-(q.x-cx)*s2+(q.y-cy)*c2)*q.e;
+   out.push({th:t,v:v0/w,z:band.get(k0)})
+  }
+ }
+ return out.sort((a,b)=>b.z-a.z).slice(0,4)
+}
+let cutT=0; // 마지막으로 자른 줄의 시작 위치(화면 중심 기준)
+function cut(g,W,H,st,th,v,half,out){ // 막대 방향으로 평균 낸 한 줄
+ const c=Math.cos(th),s=Math.sin(th),ox=W/2-s*v,oy=H/2+c*v,o=st>1?1:0,row=W*st;let t0=-1e9,t1=1e9;
+ const lim=(p,d,hi)=>{const a=half*Math.abs(d===c?s:c)+1;if(Math.abs(d)<1e-6){if(p<a||p>hi-a-2)t1=-1e9;return}let u=(a-p)/d,z=(hi-2-a-p)/d;if(u>z)[u,z]=[z,u];if(u>t0)t0=u;if(z<t1)t1=z};
+ lim(ox,c,W);lim(oy,s,H);const n=Math.min(4190,Math.floor(t1-t0));if(n<200)return 0;cutT=t0;
+ out.fill(0,0,n);const m=2*half+1;
+ for(let k=-half;k<=half;k++){let x=ox+t0*c-s*k,y=oy+t0*s+c*k;for(let i=0;i<n;i++,x+=c,y+=s){const xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,p=yi*row+xi*st+o;out[i]+=(g[p]*(1-fx)+g[p+st]*fx)*(1-fy)+(g[p+row]*(1-fx)+g[p+row+st]*fx)*fy}}
+ for(let i=0;i<n;i++)out[i]/=m;return n
+}
+function extent(s,n,mid=n/2){ // 줄무늬가 빽빽한 구간. 여러 개면 화면 가운데(mid)에 가까운 것을 고른다
+ const w=24,e=new Float32Array(n),all=[];let a=0,top=0;for(let i=2;i<n;i++){a+=Math.abs(s[i]-s[i-1]);if(i>w)a-=Math.abs(s[i-w]-s[i-w-1]);e[i]=a;if(a>top)top=a}
+ let b=-1,gap=0;for(let i=0;i<n;i++){if(e[i]>top*.3){if(b<0)b=i;gap=0}else if(b>=0&&++gap>14){all.push([b,i-gap]);b=-1;gap=0}}
+ if(b>=0)all.push([b,n-1-gap]);if(!all.length)return [0,0];
+ const long=Math.max(...all.map(r=>r[1]-r[0])),far=r=>Math.abs((r[0]+r[1]-w)/2-mid);
+ const [p,q]=all.filter(r=>r[1]-r[0]>long*.7).sort((x,y)=>far(x)-far(y))[0];return [p-w/2,q-w/2]
+}
+const at=(f,i,N)=>f.a+(f.b-f.a)*i/(N-1)+f.q*4*i*(N-1-i)/((N-1)*(N-1));
+const sc=(f,i,N)=>((f.b-f.a)/(N-1)+f.q*4*(N-1-2*i)/((N-1)*(N-1)))/PITCH;
+function total(s,n,f,N,set,si){let e=0;for(let i=0;i<N;i++){const X=at(f,i,N),p=sc(f,i,N);let b=1;for(const c of set[i]){const v=miss(s,n,X,p,si,c);if(v<b)b=v}e+=b}return e/N}
+function fit(s,n,N,set,mid){ // 시작 *와 끝 *를 찾아 전체 자리를 맞춘다
+ const [a,b]=extent(s,n,mid),p0=(b-a)/(N*PITCH-GAP);if(p0<.75||p0>9)return null;
+ const peaks=(x)=>{const r=[],w=PITCH*p0*1.35,st=Math.max(.5,p0*.4);let prev=[2,2];for(let X=x-w;X<=x+w;X+=st){let v=1;for(const k of [.965,1,1.035]){const u=miss(s,n,X,p0*k,1,43);if(u<v)v=u}if(prev[1]<=v&&prev[1]<=prev[0]&&prev[1]<.6)r.push([prev[1],X-st]);prev=[prev[1],v]}return r.sort((x,y)=>x[0]-y[0]).slice(0,4)};
+ const A=peaks(a),Z=peaks(b-CHAR*p0),c=[];
+ for(const [u,x] of A)for(const [v,y] of Z){const p=(y-x)/((N-1)*PITCH);if(p>p0*.88&&p<p0*1.12)c.push([u+v,{a:x,b:y,q:0}])}
+ let best=null;
+ for(const [,f0] of c.sort((x,y)=>x[0]-y[0]).slice(0,4)){
+  let f=f0,e=total(s,n,f,N,set,1);
+  for(let q=-12;q<=12;q+=1.5){const t={...f0,q},v=total(s,n,t,N,set,1);if(v<e){e=v;f=t}}
+  if(!best||e<best.e)best={f,e}
+ }
+ return best&&best.e<.62?best:null
+}
+function polish(s,n,N,set,f,e,si){for(const d of [.8,.4,.2])for(let r=0;r<2;r++)for(const k of ['a','b','q'])for(const z of [-d,d]){const t={...f,[k]:f[k]+z},v=total(s,n,t,N,set,si);if(v<e){e=v;f=t}}return {f,e}}
+const L=[0,1,2,3,4].map(()=>new Float32Array(4200)),rev=new Float32Array(4200);
+// know: {len, set}. 돌려주는 값: 글자, 가장 약한 자리의 확신 정도(m), 전체 오차(e)
+function read(g,W,H,st,know){
+ let miss1=null;
+ for(const at0 of find(g,W,H,st)){
+  const n=cut(g,W,H,st,at0.th,at0.v,3,L[0]);if(!n)continue;
+  const [a,b]=extent(L[0],n,-cutT),p=(b-a)/(know.lens[0]*PITCH-GAP);if(p<.45)continue; // 바코드로 보기엔 짧은 무늬
+  if(p<.62){miss1??={text:'',info:{th:at0.th,p,a,b:n-b}};continue}
+  const r=readAt(g,W,H,st,know,at0);if(r?.text)return r;
+  if(!miss1)miss1={text:'',info:{th:at0.th,p,a,b:n-b}}
+ }
+ return miss1
+}
+function readAt(g,W,H,st,know,at0){
+ const half=3,ts=[],ns=[0,1,-1,2,-2].map((k,i)=>{const n=cut(g,W,H,st,at0.th,at0.v+k*7,half,L[i]);ts[i]=cutT;return n});
+ const info={th:at0.th,p:0};let hard=null;const hv=new Map;
+ for(let i=0;i<5;i++){if(!ns[i])continue;const [ea,eb]=extent(L[i],ns[i],-ts[i]),c0=Math.max(0,Math.floor(ea-45)),c1=Math.min(ns[i],Math.ceil(eb+45));let r=C39.line(L[i].subarray(c0,c1),c1-c0,know.min);if(r){r.a+=c0;r.b+=c0}else r=C39.line(L[i],ns[i],know.min);if(r){hv.set(r.text,(hv.get(r.text)||0)+1);info.p=Math.abs(r.b-r.a)/((r.text.length+2)*PITCH-GAP);info.x=(ts[i]+(r.a+r.b)/2)*Math.cos(at0.th)-at0.v*Math.sin(at0.th)}else if(i===1&&!hv.size)break}
+ // 또렷할 때: 목록에 있는 번호가 세 줄 이상 똑같이 읽히면 바로 확정. 아니면 아래에서 자리별로 다시 검사한다
+ if(hv.size===1){const [[t,v]]=hv;if(v>2&&know.has(t))hard=t}
+ if(hard)return {text:hard,votes:2,m:99,q:0,ratio:99,e:0,info};
+ let best=null;
+ for(const li of [0,1,2]){
+  const n=ns[li];if(!n)continue;
+  for(const N of know.lens)for(const dir of best?[best.dir]:[1,-1]){
+   let s=L[li];if(dir<0){for(let i=0;i<n;i++)rev[i]=s[n-1-i];s=rev}
+   const r=fit(s,n,N,know.set(N),dir>0?-ts[li]:n-1+ts[li]);if(r&&(!best||r.e<best.e))best={...r,N,dir,li,n}
+  }
+  if(best&&best.e<.3)break
+ }
+ if(!best)return null;
+ const N=best.N,set=know.set(N),full=know.full(N),line=i=>{if(best.dir>0)return L[i];for(let k=0;k<ns[i];k++)rev[k]=L[i][ns[i]-1-k];return rev};
+ let si=1,cur=null,s=line(best.li);
+ for(let k=0;k<SIG.length;k++){const e=total(s,best.n,best.f,N,set,k);if(!cur||e<cur){cur=e;si=k}}
+ const main=polish(s,best.n,N,set,best.f,cur,si),sum=Array.from({length:N},()=>new Float64Array(44)),pt=new Float64Array(N);let lines=0,err=0;
+ for(let i=0;i<5;i++){
+  if(!ns[i])continue;s=line(i);
+  const f0={a:main.f.a,b:main.f.b,q:main.f.q};let r={f:f0,e:total(s,ns[i],f0,N,set,si)};
+  if(i!==best.li){for(const z of [-2,-1,1,2]){const t={...f0,a:f0.a+z,b:f0.b+z},v=total(s,ns[i],t,N,set,si);if(v<r.e)r={f:t,e:v}}r=polish(s,ns[i],N,set,r.f,r.e,si)}else r=main;
+  if(r.e>main.e*1.6+.04)continue;lines++;err+=r.e;
+  for(let k=0;k<N;k++){const X=at(r.f,k,N),p=sc(r.f,k,N);for(const c of full[k])sum[k][c]+=miss(s,ns[i],X,p,si,c)*oneSse[1];pt[k]+=oneSse[1]}
+ }
+ if(!lines)return {text:'',info};
+ let nb=0;const order=sum.map((v,k)=>{let a=-1,b=-1;for(const c of full[k]){if(a<0||v[c]<v[a]){b=a;a=c}else if(b<0||v[c]<v[b])b=c}nb+=v[a];return [a,b]});
+ const pts=CHAR*(main.f.b-main.f.a)/((N-1)*PITCH)*lines,noise=nb/(N*pts)+.004; // 한 점의 평균 오차
+ const cost=sum.map((v,k)=>{const o=new Float64Array(44).fill(1e3);for(const c of full[k])o[c]=(v[c]-v[order[k][0]])/(2*noise*Math.max(1,lines*.6));return o});
+ // 자리별 검사: 가장 안 맞는 자리의 오차(q)와, 1등과 2등 글자의 차이 비율(r)
+ let q=0,ratio=1e9;for(let k=0;k<N;k++){const [a,b]=order[k],z=sum[k][a]/pt[k];if(z>q)q=z;if(b>=0){const y=(sum[k][b]/pt[k])/(z+.01);if(y<ratio)ratio=y}}
+ let m=1e9;for(let k=0;k<N;k++){const [a,b]=order[k];if(b>=0&&cost[k][b]<m)m=cost[k][b]}
+ info.p=(main.f.b-main.f.a)/((N-1)*PITCH);
+ {const mid=(main.f.a+main.f.b+CHAR*info.p)/2;info.x=(ts[best.li]+(best.dir>0?mid:best.n-1-mid))*Math.cos(at0.th)-at0.v*Math.sin(at0.th)} // 바코드 한가운데의 가로 위치(화면 중심이 0)
+ const t=order.map(o=>AL[o[0]]).join('');
+ if(t[0]!=='*'||t[N-1]!=='*')return {text:'',info};
+ return {text:t.slice(1,-1),m,q,ratio,e:err/lines,cost,N,info,si}
+}
+// 목록에 있는 번호들의 길이와 자리별 글자 종류
+function learn(codes){
+ const all=new Set(codes);
+ const by=new Map;for(const c of codes){const a=by.get(c.length+2)||[];a.push('*'+c+'*');by.set(c.length+2,a)}
+ const lens=[...by.keys()].sort((a,b)=>by.get(b).length-by.get(a).length).slice(0,2),sets=new Map,full=new Map,D=[...'0123456789'].map(c=>AL.indexOf(c)),A=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>AL.indexOf(c));
+ for(const N of lens){const a=by.get(N),f=[],s=[];for(let i=0;i<N;i++){const seen=[...new Set(a.map(c=>c[i]))],num=seen.some(c=>/\d/.test(c)),abc=seen.some(c=>/[A-Z]/.test(c)),etc=seen.filter(c=>!/[0-9A-Z]/.test(c)).map(c=>AL.indexOf(c));f.push([...(num?D:[]),...(abc?A:[]),...etc]);s.push([...(num?D:[]),...seen.filter(c=>/[A-Z]/.test(c)).map(c=>AL.indexOf(c)),...etc])}
+  f[0]=f[N-1]=Array.from({length:44},(_,i)=>i);full.set(N,f);s[0]=s[N-1]=[43];sets.set(N,s)}
+ return {has:c=>all.has(c),lens,min:Math.min(...codes.map(c=>c.length)),set:N=>sets.get(N),full:N=>full.get(N)}
+}
+return {read,learn,find}
+})();
 // ===== 납품 전 체크: 현품표 바코드 연속 스캔 =====
-const SHIP_KEY='ship.current',LENS_KEY='ship.lens';
+const SHIP_KEY='ship.current',LENS_KEY='ship.lens2',ZOOM_KEY='ship.zoom';
 let ship=null,sTab=0,sJob='',sLimit=80;
 const SF={code:0,job:1,part:2,module:3,side:4,sign:5,qty:6};
 function validShip(d){
@@ -617,7 +770,7 @@ function validShip(d){
 function makeShip(d,done=[],extra=[]){
  const by=new Map(d.items.map(a=>[a[0],a])),num=new Map,shape=new Set;
  for(const c of by.keys()){const n=c.replace(/\D/g,'');num.set(n,num.has(n)?'':c);shape.add(c.replace(/\d/g,'9').replace(/[A-Z]/g,'A'))}
- return {d,by,num,shape,min:Math.min(...[...by.keys()].map(c=>c.length)),done:new Map(done.filter(x=>by.has(x[0])).map(x=>[x[0],[x[1],x[2]]])),extra:new Map(extra)}
+ return {d,by,num,shape,know:SOFT.learn([...by.keys()]),min:Math.min(...[...by.keys()].map(c=>c.length)),done:new Map(done.filter(x=>by.has(x[0])).map(x=>[x[0],[x[1],x[2]]])),extra:new Map(extra)}
 }
 function readShip(){
  try{const v=JSON.parse(vault.getItem(SHIP_KEY));return v?makeShip(validShip(v.d),v.done,v.extra):null}catch{return null}
@@ -709,7 +862,7 @@ function findCode(raw){
 }
 $('typeForm').onsubmit=e=>{e.preventDefault();audioOn();const v=findCode($('typed').value);$('typed').value='';if(v)hit(v,'type');else toast('바코드 번호를 확인하세요')};
 // ----- 카메라 -----
-const cam={stream:null,on:false,want:false,run:0,votes:new Map,recent:new Map,turn:0,k:1,cost:0,det:null,lenses:[],lens:'',pick:'',zoom:1,read:0,t0:0,info:''};
+const cam={stream:null,on:false,want:false,run:0,votes:new Map,recent:new Map,turn:0,k:1,cost:0,det:null,lenses:[],lens:'',pick:'',zoom:1.7,css:1,ppm:0,miss:0,read:0,t0:0,info:''};
 const shot=document.createElement('canvas'),shotCx=shot.getContext('2d',{willReadFrequently:true});
 const ANGLES=[[0,3,-3],[6,-6,9,-9],[0,2,-2],[13,-13,17,-17,22,-22]];
 let wake=null;
@@ -719,7 +872,7 @@ function stopCam(keep){
  cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;
  try{$('vid').pause();$('vid').srcObject=null}catch{}
  wake?.release?.().catch(()=>{});wake=null;
- $('cam').classList.remove('live');$('camTools').hidden=true;$('camStart').hidden=false;$('camStart').disabled=false;$('camStart').textContent='스캔 시작'
+ $('cam').classList.remove('live');$('camTools').hidden=true;$('camHint').hidden=true;$('camStart').hidden=false;$('camStart').disabled=false;$('camStart').textContent='스캔 시작'
 }
 const camText={NotAllowedError:'카메라 사용이 허용되지 않았습니다. 휴대폰 설정에서 이 앱(또는 Safari·Chrome)의 카메라를 허용하세요. 허용했는데도 안 되면 앱을 완전히 닫았다가 다시 여세요.',NotFoundError:'카메라를 찾지 못했습니다.',NotReadableError:'다른 앱이 카메라를 쓰고 있습니다. 다른 앱을 닫고 다시 시도하세요.',FrozenError:'카메라 화면이 나오지 않습니다. 앱을 완전히 닫았다가 다시 여세요. 계속되면 휴대폰을 껐다 켜거나 Safari·Chrome에서 같은 주소로 여세요.'};
 async function startCam(){
@@ -741,10 +894,10 @@ async function startCam(){
   track.onended=()=>{if(run===cam.run){stopCam();toast('카메라가 멈췄습니다. 스캔 시작을 다시 누르세요')}};
   if(can.focusMode?.includes?.('continuous'))track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
   $('torch').hidden=!can.torch;$('torch').setAttribute('aria-pressed','false');
-  cam.zoom=1;$('zoom').hidden=!(can.zoom?.max>=1.8);$('zoom').textContent='확대';$('zoom').setAttribute('aria-pressed','false');
+  await setZoom(Number(vault.getItem(ZOOM_KEY))||1.7);if(run!==cam.run)return;
   cam.lenses=devs.map(d=>d.label);cam.lens=track.label;$('lens').hidden=devs.length<2;
   cam.det=await nativeReader();if(run!==cam.run)return;
-  Object.assign(cam,{on:true,votes:new Map,recent:new Map,turn:0,k:1,cost:0,read:0,t0:performance.now()});
+  Object.assign(cam,{on:true,votes:new Map,recent:new Map,turn:0,k:1,cost:0,ppm:0,miss:0,read:0,t0:performance.now()});
   $('cam').classList.add('live');$('camStart').hidden=true;$('camTools').hidden=false;if(innerHeight<500)$('cam').scrollIntoView({block:'start'});
   navigator.wakeLock?.request('screen').then(w=>{if(run===cam.run)wake=w;else w.release()}).catch(()=>{});
   loop(run)
@@ -753,20 +906,42 @@ async function startCam(){
   pop('카메라를 열지 못했습니다','<p>'+esc(camText[e?.name]||e?.message||'알 수 없는 오류입니다.')+'</p><p class="sub">급하면 아래 버튼으로 라벨을 한 장씩 찍어 읽을 수 있습니다.</p>',[['다시 시도',()=>{closeDlg();startCam()},true],['사진으로 읽기',photoPick]])
  }
 }
+// 확대: 카메라 자체 확대를 먼저 쓰고, 안 되는 휴대폰은 화면만 키운다. 조금 떨어져 찍어야 초점이 맞는다
+async function setZoom(z){
+ const t=cam.stream?.getVideoTracks()[0],can=t?.getCapabilities?.().zoom;let real=1;
+ if(can?.max>=1.5)try{await t.applyConstraints({advanced:[{zoom:Math.min(can.max,z)}]});real=Math.min(can.max,z)}catch{}
+ cam.zoom=z;cam.css=real>1||z<=1?1:z;$('vid').style.transform=cam.css>1?'scale('+cam.css+')':'';
+ $('zoom').textContent='확대 '+z+'배'
+}
+// 판독 결과를 믿을 수 있는 정도에 따라 표를 준다
+function trust(r){
+ const known=ship.by.has(r.text);
+ if(known)return r.ratio>2&&r.q<.4?2:r.ratio>1.6&&r.q<.4?1:0;
+ return r.ratio>2.2&&r.q<.2?2:0
+}
+function guide(info){ // 무늬는 보이는데 못 읽을 때 거리를 알려 준다
+ const h=$('camHint');
+ if(!info){if(cam.miss>0&&--cam.miss<1)h.hidden=true;return}
+ cam.miss=Math.min(10,cam.miss+1);if(cam.miss<6)return;
+ h.textContent=info.a<14||info.b<14?'조금 멀리':info.p<.95?'조금 더 가까이':'잠깐 멈춰 주세요';h.hidden=false
+}
 // 화면에 보이는 조준 칸만 잘라 낸다
 function grab(){
  const v=$('vid'),vw=v.videoWidth,vh=v.videoHeight,cw=v.clientWidth,ch=v.clientHeight;if(!vw||!cw)return null;
- const z=Math.max(cw/vw,ch/vh),aim=$('aim'),h=Math.min(vh,aim.offsetHeight/z),w=Math.min(vw,cw/z),k=Math.min(cam.k,2600/w);
- shot.width=Math.round(w*k);shot.height=Math.round(h*k);
- shotCx.drawImage(v,(vw-w)/2,(vh-h)/2+(aim.offsetTop+aim.offsetHeight/2-ch/2)/z,w,h,0,0,shot.width,shot.height);
- return shotCx.getImageData(0,0,shot.width,shot.height)
+ // 가로는 화면 밖까지 전부, 세로는 조준 칸의 1.2배를 읽는다. 단, 가운데가 조준 칸 안에 있는 바코드만 인정한다(옆 라벨 방지)
+ const z=Math.max(cw/vw,ch/vh)*cam.css,aim=$('aim'),h=Math.min(vh,aim.offsetHeight*1.2/z),w=vw,k=Math.min(1,1500/w)*cam.k,W=Math.round(w*k),H=Math.round(h*k);
+ if(shot.width!==W||shot.height!==H){shot.width=W;shot.height=H;shotCx.imageSmoothingQuality='high'}
+ const y=Math.max(0,Math.min(vh-h,(vh-h)/2+(aim.offsetTop+aim.offsetHeight/2-ch/2)/z));
+ shotCx.drawImage(v,(vw-w)/2,y,w,h,0,0,W,H);
+ const see=Math.min(W,cw/z*k);
+ return {data:shotCx.getImageData(0,0,W,H).data,width:W,height:H,reach:see*.3,x0:Math.round((W-Math.min(W,see*1.12))/2)}
 }
 function vote(code,n,now){
  for(const [c,v] of cam.votes)if(now-v.t>1500)cam.votes.delete(c);
  const v=cam.votes.get(code)||{n:0,f:0};v.n+=n;v.f++;v.t=now;cam.votes.set(code,v);
  const known=ship.by.has(code);
  if(!known&&!ship.shape.has(code.replace(/\d/g,'9').replace(/[A-Z]/g,'A')))return; // 현품표와 형식이 다른 바코드는 무시
- if(known?v.n<2:v.n<5||v.f<3)return;
+ if(known?v.n<2:v.n<6||v.f<3)return;
  cam.votes.delete(code);
  const seen=cam.recent.get(code);cam.recent.set(code,now);
  if(seen&&now-seen<1600)return; // 같은 라벨을 계속 비추는 중
@@ -779,25 +954,28 @@ async function loop(run){
   try{
    const f=grab();
    if(f){
-    const r=scanFrame(f.data,f.width,f.height,{angs:ANGLES[cam.turn++%4],min:ship.min});
-    if(r)vote(r.text,r.votes,performance.now());
+    const now=performance.now(),q=SOFT.read(f.data,f.width,f.height,4,ship.know),n=q?.text&&Math.abs(q.info.x)<f.reach?trust(q):0;cam.turn++;
+    if(q?.info?.p)cam.ppm=q.info.p;
+    const r=n?null:scanFrame(f.data,f.width,f.height,{angs:ANGLES[cam.turn%4],min:ship.min,x0:f.x0,x1:f.width-f.x0});
+    if(n||r){cam.miss=0;$('camHint').hidden=true}else guide(q?.info);
+    if(n)vote(q.text,n,now);else if(r)vote(r.text,ship.by.has(r.text)?r.votes:1,now);
     else if(cam.det){
      const list=await cam.det.detect(shot);if(run!==cam.run)return;
-     const mid=shot.height/2,b=list.filter(b=>b.rawValue).sort((a,b)=>Math.abs(a.boundingBox.y+a.boundingBox.height/2-mid)-Math.abs(b.boundingBox.y+b.boundingBox.height/2-mid))[0];
+     const mid=shot.height/2,b=list.filter(b=>b.rawValue&&Math.abs(b.boundingBox.x+b.boundingBox.width/2-shot.width/2)<f.reach).sort((a,b)=>Math.abs(a.boundingBox.y+a.boundingBox.height/2-mid)-Math.abs(b.boundingBox.y+b.boundingBox.height/2-mid))[0];
      if(b)vote(b.rawValue.replace(/\*/g,''),1,performance.now())
     }
-    cam.info=$('vid').videoWidth+'×'+$('vid').videoHeight+' → '+f.width+'×'+f.height
+    cam.info=$('vid').videoWidth+'×'+$('vid').videoHeight+' → '+f.width+'×'+f.height+' · '+(cam.css>1?'화면 ':'')+'확대 '+cam.zoom+' · 막대 '+cam.ppm.toFixed(1)+'칸'
    }
   }catch(e){cam.info='오류 '+(e?.message||e)}
   const cost=performance.now()-t;cam.cost=cam.cost?cam.cost*.85+cost*.15:cost;
-  if(cam.turn>25&&cam.cost>170&&cam.k>.6){cam.k*=.8;cam.cost=0;cam.turn=0}
+  if(cam.turn>25&&cam.cost>170&&cam.k>.6){cam.k*=.85;cam.cost=0;cam.turn=0}
   await new Promise(r=>setTimeout(r,Math.max(12,60-cost)))
  }
 }
 $('camStart').onclick=startCam;$('camStop').onclick=()=>stopCam();
 const setTrack=c=>cam.stream?.getVideoTracks()[0]?.applyConstraints({advanced:[c]});
 $('torch').onclick=async()=>{const on=$('torch').getAttribute('aria-pressed')!=='true';try{await setTrack({torch:on});$('torch').setAttribute('aria-pressed',on)}catch{toast('조명을 켤 수 없습니다')}};
-$('zoom').onclick=async()=>{const can=cam.stream?.getVideoTracks()[0]?.getCapabilities?.().zoom,z=cam.zoom>1?1:2;try{await setTrack({zoom:Math.max(can?.min||1,Math.min(can?.max||2,z))});cam.zoom=z;$('zoom').textContent=z>1?'확대 2배':'확대';$('zoom').setAttribute('aria-pressed',z>1)}catch{toast('확대할 수 없습니다')}};
+$('zoom').onclick=async()=>{const z=[1,1.7,2.5],n=z[(z.indexOf(cam.zoom)+1)%3];await setZoom(n);vault.setItem(ZOOM_KEY,String(n))};
 $('lens').onclick=()=>{const i=cam.lenses.indexOf(cam.lens);cam.pick=cam.lenses[(i+1)%cam.lenses.length];vault.setItem(LENS_KEY,cam.pick);toast('렌즈: '+cam.pick);startCam()};
 document.addEventListener('visibilitychange',()=>{if($('ship').hidden)return;if(document.hidden){if(cam.want){stopCam(true)}}else if(cam.want)startCam()});
 addEventListener('pagehide',()=>stopCam(true));
@@ -811,14 +989,16 @@ async function photoRead(file){
  for(const max of [3200,1800])for(const turn of [0,1]){
   const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
   cv.width=turn?h:w;cv.height=turn?w:h;if(turn){cx.translate(h,0);cx.rotate(Math.PI/2)}cx.drawImage(im,0,0,w,h);
-  r=scanFrame(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{angs:[0,3,-3,6,-6,10,-10],offs,min:ship.min});
+  const px=cx.getImageData(0,0,cv.width,cv.height).data;
+  if(!turn){const q=SOFT.read(px,cv.width,cv.height,4,ship.know);if(q?.text&&trust(q)>1){cv.width=0;hit(q.text,'cam');return}}
+  r=scanFrame(px,cv.width,cv.height,{angs:[0,3,-3,6,-6,10,-10],offs,min:ship.min});
   if(r?.votes>=2){cv.width=0;hit(r.text,'cam');return}
   await new Promise(r=>setTimeout(r))
  }
  pop('바코드를 읽지 못했습니다','<p>바코드가 화면 가로를 거의 채우고 또렷하게 보이도록 다시 찍어 주세요.</p>',[['다시 찍기',photoPick,true],['닫기',closeDlg]])
 }
 function scanHelp(){
- pop('스캔이 잘 안 될 때','<p><b>거리</b><br>바코드가 조준 칸의 가로를 거의 채우게 하세요. 흐리면 조금 떨어져서 <b>확대</b>를 누르세요.</p><p><b>렌즈</b><br>가까이서 초점이 안 맞는 휴대폰은 <b>렌즈</b> 버튼으로 바꿔 보세요. 고른 렌즈는 기억합니다.</p><p><b>빛</b><br>어두우면 <b>조명</b>을 켜고, 번들거리면 살짝 기울이세요.</p><p class="sub">'+esc(cam.on?cam.info+' · '+Math.round(cam.cost)+'ms · '+(cam.det?'기본+내장':'내장')+' 판독 · '+cam.lens:'카메라가 꺼져 있습니다')+'</p>',[['사진으로 읽기',photoPick],['닫기',closeDlg,true]])
+ pop('스캔이 잘 안 될 때','<p><b>거리</b><br>한 뼘(약 20cm) 떨어져서 바코드가 흰 칸 안에 들어오게 하세요. 너무 가까우면 초점이 안 맞습니다. 멀어서 작게 보이면 <b>확대</b>를 누르세요.</p><p><b>렌즈</b><br>가까이서 초점이 안 맞는 휴대폰은 <b>렌즈</b> 버튼으로 바꿔 보세요. 고른 렌즈는 기억합니다.</p><p><b>빛</b><br>어두우면 <b>조명</b>을 켜고, 번들거리면 살짝 기울이세요.</p><p class="sub">'+esc(cam.on?cam.info+' · '+Math.round(cam.cost)+'ms · '+(cam.det?'기본+내장':'내장')+' 판독 · '+cam.lens:'카메라가 꺼져 있습니다')+'</p>',[['사진으로 읽기',photoPick],['닫기',closeDlg,true]])
 }
 $('camHelp').onclick=scanHelp;
 function shipEnd(){
